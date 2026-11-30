@@ -22,7 +22,7 @@
   --blue:#3bb0d4; --blue-top:#2ba4c8; --blue-bg:#207f9b; --ok:#2cc160; --ok-text:#52de7e;
   --red:#e5484d; --red-top:#ef4452; --red-bg:#c72c3d; --gold:#ffc841;
   --g-sinuca:#2fa35a; --felt:#207f9b; --felt-l:#3bb0d4; --felt-d:#0a2b36;
-  --c-engenheiro:#4fb3ff; --c-comandante:#f5c542; --c-piloto:#ff5a36; --c-navegador:#e86bff; --c-explorador:#4dffb8; --c-bar:#ff9f43; --c-reis:#34d399; --c-gamer:#3d8bff; --c-laje:#ff7f50; --c-portaria:#3ddc84; --c-live:#b45cff; --c-feira:#ffa62b; --c-navalha:#ff4fb0; --c-varzea:#5be37d; --c-oficina:#3db8ff; --c-posto:#ff3b4a; --c-fliper:#a45cff; --c-grau:#4fa3ff; --c-palpite:#f2b233; --c-assalto:#ff4fa3;
+  --c-engenheiro:#4fb3ff; --c-comandante:#f5c542; --c-piloto:#ff5a36; --c-navegador:#e86bff; --c-explorador:#4dffb8; --c-bar:#ff9f43; --c-reis:#34d399; --c-gamer:#3d8bff; --c-laje:#ff7f50; --c-portaria:#3ddc84; --c-live:#b45cff; --c-feira:#ffa62b; --c-navalha:#ff4fb0; --c-varzea:#5be37d; --c-oficina:#3db8ff; --c-posto:#ff3b4a; --c-fliper:#a45cff; --c-grau:#4fa3ff; --c-palpite:#f2b233; --c-assalto:#ff4fa3; --c-professor:#7cff2e;
   --f-display:"Sora", "Inter", system-ui, sans-serif; --f-ui:"Inter", system-ui, -apple-system, sans-serif;
 }
 html,body{height:100%}
@@ -283,7 +283,7 @@ const threeReady = Promise.all(['three', 'three/addons/environments/RoomEnvironm
   .catch(err => { console.error(err); return false; });
 
 /* ---------- data ---------- */
-const CREW = {engenheiro:'var(--c-engenheiro)', comandante:'var(--c-comandante)', piloto:'var(--c-piloto)', navegador:'var(--c-navegador)', explorador:'var(--c-explorador)', bar:'var(--c-bar)', reis:'var(--c-reis)', gamer:'var(--c-gamer)', laje:'var(--c-laje)', portaria:'var(--c-portaria)', live:'var(--c-live)', feira:'var(--c-feira)', navalha:'var(--c-navalha)', varzea:'var(--c-varzea)', oficina:'var(--c-oficina)', posto:'var(--c-posto)', fliper:'var(--c-fliper)', grau:'var(--c-grau)', palpite:'var(--c-palpite)', assalto:'var(--c-assalto)'};
+const CREW = {engenheiro:'var(--c-engenheiro)', comandante:'var(--c-comandante)', piloto:'var(--c-piloto)', navegador:'var(--c-navegador)', explorador:'var(--c-explorador)', bar:'var(--c-bar)', reis:'var(--c-reis)', gamer:'var(--c-gamer)', laje:'var(--c-laje)', portaria:'var(--c-portaria)', live:'var(--c-live)', feira:'var(--c-feira)', navalha:'var(--c-navalha)', varzea:'var(--c-varzea)', oficina:'var(--c-oficina)', posto:'var(--c-posto)', fliper:'var(--c-fliper)', grau:'var(--c-grau)', palpite:'var(--c-palpite)', assalto:'var(--c-assalto)', professor:'var(--c-professor)'};
 const STAKES = [{v:.25, q:154, tag:'Iniciante'}, {v:1, q:158}, {v:5, q:67}, {v:10, q:41}, {v:25, q:12}];
 const PEOPLE = [['dutra77','comandante','ele'],['rafa_10','piloto','ele'],['amanda.s','engenheiro','ela'],['lu.reis','explorador','ela'],['af_07','navegador','ele']];
 const BOT = {name:'dutra77', crew:'comandante', g:'ele'};
@@ -300,14 +300,16 @@ if (EMBED) {
 }
 // pano por família na Sinuca (pedido da Roberta, 20/nov): só a O Grande Assalto por enquanto
 // ambiente 360° da família (Skins › 14 · O Grande Assalto › 9 · Ambiente da sinuca): balada roxa com neon rosa e azul · as outras usam o lounge da marca
-const LOUNGE = {assalto: 'lounge_assalto.jpg'};
-const FELT = {assalto: {stops: [[0, '#45197a'], [.5, '#b02f78'], [1, '#d8662b']], sheen: 0xff9ac8, cushion: 0x3b1663}};
+const LOUNGE = {assalto: 'lounge_assalto.jpg', professor: 'lounge_professor.jpg'};
+const FELT = {assalto: {stops: [[0, '#45197a'], [.5, '#b02f78'], [1, '#d8662b']], sheen: 0xff9ac8, cushion: 0x3b1663},
+  professor: {stops: [[0, '#145a2a'], [.5, '#1f7a3a'], [1, '#145a2a']], sheen: 0x9dff6a, cushion: 0x0f3a1c}}; // Hora da Aula: gramado de futebol
 const ME = {nick: (EP.nick || 'betinh4').slice(0, 16), crew: CREW[EP.crew] ? EP.crew : 'nenhum', g: EP.g === 'ela' ? 'ela' : 'ele'};
 const notify = (type, data = {}) => { if (EMBED && window.parent !== window) window.parent.postMessage({source: 'sinuca', type, stake: ST.stake, ...data}, '*'); };
 
+// dentro do app (embed) a foto vem de ../assets/photo, a mesma do app · fora dele (ou se faltar) usa a cópia da sinuca
 function hex(crew, g, w, h, dot = true) {
   if (crew === 'nenhum') return `<span class="hexwrap empty" style="--w:${w}px;--h:${w}px"><span class="hex"><img src="${A}ui/avatar_empty.webp" alt=""></span></span>`;
-  return `<span class="hexwrap" style="--w:${w}px;--h:${h}px;--cc:${CREW[crew]}"><span class="hex"><img src="${A}photo/${crew}_${g}.webp" alt="" onerror="this.onerror=null;this.src='${A}ui/avatar_empty.webp'"></span>${dot ? '<i class="dot"></i>' : ''}</span>`;
+  return `<span class="hexwrap" style="--w:${w}px;--h:${h}px;--cc:${CREW[crew]}"><span class="hex"><img src="${EMBED ? '../assets/' : A}photo/${crew}_${g}.webp" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${A}photo/${crew}_${g}.webp'}else{this.onerror=null;this.src='${A}ui/avatar_empty.webp'}"></span>${dot ? '<i class="dot"></i>' : ''}</span>`;
 }
 let toastT;
 function toast(msg, ms = 1800) { $('#toastTxt').textContent = msg; $('#toast').classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => $('#toast').classList.remove('show'), ms); }
@@ -1095,7 +1097,8 @@ function buildBalls() {
   }
 }
 // taco por família (pedido da Roberta, 20/nov) · O Grande Assalto: ponta ciano acesa, haste clara, anel dourado, cabo cobre e LED rosa
-const CUE = {assalto: {tip: 0x5cc8ff, glow: true, fer: 0xf6f1e6, shaft: 0xedd7b2, ring: 0xf2c25a, butt: 0xc95f38, led: 0xff4fa3, bump: 0x1a0e08}};
+const CUE = {assalto: {tip: 0x5cc8ff, glow: true, fer: 0xf6f1e6, shaft: 0xedd7b2, ring: 0xf2c25a, butt: 0xc95f38, led: 0xff4fa3, bump: 0x1a0e08},
+  professor: {tip: 0x7cff2e, glow: true, fer: 0xf1ffe6, shaft: 0xe9dcc2, ring: 0xc9d2da, butt: 0x1f7a3a, led: 0x7cff2e, bump: 0x0b1410}};
 function makeCue() {
   const cue = new THREE.Group(), K = CUE[EP.taco ? (EP.taco === 'padrao' ? '' : EP.taco) : ME.crew]; // taco escolhido no Inventário do app (padrao = taco padrão)
   const part = (len, r0, r1, z0, m) => { const g = new THREE.CylinderGeometry(r1, r0, len, 24); g.rotateX(Math.PI / 2); g.translate(0, 0, z0 + len / 2); const p = new THREE.Mesh(g, m); p.castShadow = true; cue.add(p); };

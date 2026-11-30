@@ -13,7 +13,7 @@ const packActive = id => hasSkin() && packOf(ST.crew) === id;
 const PACK_PRICE = 9.9;
 const FREE_PACK = 'nobru'; // pacote grátis (já é seu e vem ativo)
 const LOJA_HERO = 'portaria'; // card do topo
-const LOJA_GRID = ['nobru', 'magia', 'assalto', 'live', 'feira', 'navalha', 'varzea', 'oficina', 'posto', 'fliper', 'grau', 'palpite', 'laje'];
+const LOJA_GRID = ['nobru', 'magia', 'professor', 'assalto', 'live', 'feira', 'navalha', 'varzea', 'oficina', 'posto', 'fliper', 'grau', 'palpite', 'laje'];
 const inLoja = id => id === LOJA_HERO || LOJA_GRID.includes(id);
 const packPrice = id => id === FREE_PACK ? 0 : PACK_PRICE;
 /* promoção (Figma Loja › 8 · tags do DS ☰ Type=Super promoção / Promoção): o destaque vira o card especial (−x%, contador, preço riscado)
@@ -71,6 +71,7 @@ const ovSub = (id, l) => {
 };
 // destaques da Loja em carrossel (rola para o lado, estilo Netflix) · lvl abre a família direto naquela classe · art = arte própria do banner (assets/art)
 const LOJA_CAR = [
+  {id: 'professor', tag: 'Nova família', cap: 'O Professor e A Professora · prancheta e apito', art: 'car-professor'},
   {id: 'assalto', tag: 'Nova família', cap: 'Jeff e Lúcia · com a Lendária', art: 'car-assalto'},
   {id: 'portaria', tag: 'Em destaque'},
   {id: 'magia', lvl: 2, tag: 'Mística chegou', cap: 'Rei e Rainha do bar com o poder do giz'},

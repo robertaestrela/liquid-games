@@ -12,7 +12,7 @@ function syncNick() {
   PK_PEOPLE[0] = [ST.nick, null, null]; PK_PEOPLE[1] = [OPP.n, OPP.c, OPP.g];
 }
 // mesas: Truco usa o tampo quadrado (truco-*); os outros jogos usam a cápsula da cor do jogo ou a skin especial escolhida
-const SPECIAL_MESAS = ['bar', 'reis', 'gamer', 'laje', 'live', 'portaria', 'assalto'];
+const SPECIAL_MESAS = ['bar', 'reis', 'gamer', 'laje', 'live', 'portaria', 'assalto', 'professor'];
 const capsuleMesa = def => SPECIAL_MESAS.includes(ST.mesaChoice) ? ST.mesaChoice : def;
 // Truco: abre sempre na mesa do bar até a pessoa escolher outra mesa em Personalizar
 const trucoMesa = paulista => ST.mesaPicked ? (paulista ? ST.mesaPaulista || 'azul' : ST.mesaChoice || 'vermelha') : 'bar';
@@ -374,7 +374,7 @@ async function animatePlay(p, card, i) {
 /* ---------- ENERGIA DA CARTA (página Skins · 6 · Energia da carta) ---------- */
 // quem joga com skin de família: quando a carta bate na mesa, 1 s de energia na cor da família (clarão no formato da carta, onda e partículas do tema)
 // cada família é um SVG animado leve em js/energia/<família>.js, carregado só quando ela está na mesa (funciona também abrindo o zip direto do computador)
-const ENERGIA_FAM = ['bar', 'laje', 'live', 'portaria', 'feira', 'navalha', 'varzea', 'oficina', 'posto', 'fliper', 'grau', 'palpite', 'mestres', 'assalto'];
+const ENERGIA_FAM = ['bar', 'laje', 'live', 'portaria', 'feira', 'navalha', 'varzea', 'oficina', 'posto', 'fliper', 'grau', 'palpite', 'mestres', 'assalto', 'professor'];
 const ENERGIA_V = (((document.querySelector('script[src*="js/games.js"]') || {}).src || '').split('?')[1] || '');
 const energiaReq = {};
 function energiaLoad(crew) {
@@ -428,7 +428,7 @@ const letters = w => [...(typeof window.i18n === 'function' ? window.i18n(w) : w
 const CALL_FAM = {
   bar: ['bar', '#C6E33B'], laje: ['laje', '#FF7F50', 'fall'], live: ['live', '#B45CFF'], portaria: ['portaria', '#3DDC84', 'off'],
   feira: ['feira', '#FFA62B'], navalha: ['navalha', '#FF4FB0'], varzea: ['varzea', '#5BE37D'], oficina: ['oficina', '#3DB8FF'],
-  posto: ['posto', '#FF3B4A', 'off'], fliper: ['fliper', '#A45CFF', 'off'], grau: ['grau', '#4FA3FF'], palpite: ['palpite', '#F2B233'], mestres: ['mestres', '#2EE6E6'], assalto: ['assalto', '#FF4FA3']};
+  posto: ['posto', '#FF3B4A', 'off'], fliper: ['fliper', '#A45CFF', 'off'], grau: ['grau', '#4FA3FF'], palpite: ['palpite', '#F2B233'], mestres: ['mestres', '#2EE6E6'], assalto: ['assalto', '#FF4FA3'], professor: ['professor', '#7CFF2E']};
 // cor de um personagem em hex (crewColor devolve var(--crew-x))
 function crewHex(c, g) { const v = crewColor(c, g), m = /var\((--[^)]+)\)/.exec(v), s = (m ? getComputedStyle(document.documentElement).getPropertyValue(m[1]) : v).trim(); return /^#[0-9a-f]{6}$/i.test(s) ? s : '#E5484D'; }
 // mistura a cor com preto (to 0) ou branco (to 255)
@@ -437,6 +437,39 @@ const cmix = (hex, to, t) => { const n = parseInt(hex.slice(1), 16), ch = s => M
 const ASSALTO_BG = '<svg class="cf-sun" viewBox="0 0 300 300"><defs><linearGradient id="cfSunG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE0F0"/><stop offset=".45" stop-color="#FF4FA3"/><stop offset="1" stop-color="#7A5CFF"/></linearGradient><mask id="cfSunM"><rect width="300" height="300" fill="#fff"/><g fill="#000"><rect x="0" y="158.0" width="300" height="5.0"/><rect x="0" y="175.0" width="300" height="6.5"/><rect x="0" y="192.0" width="300" height="8.0"/><rect x="0" y="209.0" width="300" height="9.5"/><rect x="0" y="226.0" width="300" height="11.0"/><rect x="0" y="243.0" width="300" height="12.5"/><rect x="0" y="260.5" width="300" height="14.0"/><rect x="0" y="279.5" width="300" height="15.5"/></g></mask></defs><circle cx="150" cy="150" r="146" fill="url(#cfSunG)" mask="url(#cfSunM)"/></svg><svg class="cf-bats" viewBox="0 0 480 420"><g transform="translate(240 210) rotate(-42) scale(3.1) translate(-64 0)"><path d="M3 -2.6L44 -2.6C66 -3 80 -8.6 100 -9L118 -9A9 9 0 0 1 118 9L100 9C80 8.6 66 3 44 2.6L3 2.6Z" fill="#E2B57A"/><path d="M50 -5.6C68 -6.6 82 -7.8 102 -7.6" stroke="#F6D9A8" stroke-width="1.6" fill="none" stroke-linecap="round"/><rect x="7" y="-3.4" width="28" height="6.8" rx="1.6" fill="#141218"/><ellipse cx="3" cy="0" rx="3.4" ry="7" fill="#E2B57A"/><circle cx="106" cy="0" r="2.6" fill="#F2C25A"/></g><g transform="translate(240 210) rotate(-138) scale(3.1) translate(-64 0)"><path d="M3 -2.6L44 -2.6C66 -3 80 -8.6 100 -9L118 -9A9 9 0 0 1 118 9L100 9C80 8.6 66 3 44 2.6L3 2.6Z" fill="#E2B57A"/><path d="M50 -5.6C68 -6.6 82 -7.8 102 -7.6" stroke="#F6D9A8" stroke-width="1.6" fill="none" stroke-linecap="round"/><rect x="7" y="-3.4" width="28" height="6.8" rx="1.6" fill="#141218"/><ellipse cx="3" cy="0" rx="3.4" ry="7" fill="#E2B57A"/><circle cx="106" cy="0" r="2.6" fill="#F2C25A"/></g></svg>';
 const crnd = (a, b) => a + Math.random() * (b - a);
 const cparts = (n, mk) => Array.from({length: n}, (_, k) => mk(k)).join('');
+// Hora da Aula: prancheta tática (DS _truco-call-stage ☰ Family=Hora da Aula) · bola, cone e apito em SVG · as setas da jogada saem traço a traço
+const profBall = () => { const c = 20, D = Math.PI / 180, P = (r, a) => (c + r * Math.cos(a * D)).toFixed(1) + ' ' + (c + r * Math.sin(a * D)).toFixed(1), A5 = [0, 1, 2, 3, 4].map(k => -90 + 72 * k); let d = `<path d="M${A5.map(a => P(6.5, a)).join('L')}Z" fill="#14191D"/>`;
+  A5.forEach(a => { const b = a + 36; d += `<path d="M${[P(14, b - 20), P(12.2, b), P(14, b + 20), P(19, b + 25), P(19, b - 25)].join('L')}Z" fill="#14191D"/><path d="M${P(6.5, a)}L${P(11, a)}M${P(11, a)}L${P(14, a + 16)}M${P(11, a)}L${P(14, a - 16)}" stroke="#14191D" stroke-width="1.5" stroke-linecap="round" fill="none"/>`; });
+  return `<svg viewBox="0 0 40 40"><defs><radialGradient id="cfBallG" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".65" stop-color="#E3E8EC"/><stop offset="1" stop-color="#8E9AA4"/></radialGradient></defs><circle cx="20" cy="20" r="18.5" fill="url(#cfBallG)"/>${d}<circle cx="20" cy="20" r="18.5" fill="none" stroke="#14191D" stroke-width="2"/></svg>`; };
+const PROF_CONE = '<svg viewBox="0 0 26 30"><path d="M13 1.5L21 24.5H5Z" fill="#7CFF2E" stroke="#0E2A12" stroke-width="1.5" stroke-linejoin="round"/><path d="M13 1.5L21 24.5H15Z" fill="#3C9E18" opacity=".55"/><path d="M9.4 12H16.6L18.2 16.8H7.8Z" fill="#fff"/><rect x="1" y="23.5" width="24" height="5.5" rx="2.5" fill="#2D7A16" stroke="#0E2A12" stroke-width="1.5"/></svg>';
+const PROF_AP = '<div class="cf-ap"><svg class="cord" viewBox="0 0 70 120"><path d="M0 0C36 14 62 58 66 116" fill="none" stroke="#7CFF2E" stroke-width="4" stroke-linecap="round"/><path d="M0 0C36 14 62 58 66 116" fill="none" stroke="#2E7A12" stroke-width="1.5" stroke-dasharray="2 5" stroke-linecap="round"/></svg>'
+  + '<svg class="wh" viewBox="0 0 48 34"><defs><linearGradient id="cfApG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#C9D2DA"/><stop offset="1" stop-color="#6F7B86"/></linearGradient></defs><circle cx="5" cy="9" r="4" fill="none" stroke="#C9D2DA" stroke-width="2.5"/><circle cx="17" cy="20" r="12.5" fill="url(#cfApG)" stroke="#2F3840" stroke-width="2"/><path d="M17 7.5H43a3.5 3.5 0 0 1 3.5 3.5v5a3.5 3.5 0 0 1-3.5 3.5H26Z" fill="url(#cfApG)" stroke="#2F3840" stroke-width="2" stroke-linejoin="round"/><rect x="31" y="10" width="9" height="3" rx="1.5" fill="#2A3138"/><circle cx="17" cy="20" r="4.5" fill="#2A3138"/></svg>'
+  + '<svg class="wv" viewBox="0 0 20 30"><path d="M2 9L12 2M4 15H18M2 21L12 28" stroke="#E8FFD0" stroke-width="3" stroke-linecap="round"/></svg></div>';
+const PROF_TOP = '<svg class="cf-clip" viewBox="0 0 96 42"><defs><linearGradient id="cfClipG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#BFC9D2"/><stop offset="1" stop-color="#66727D"/></linearGradient></defs><rect x="28" y="2.5" width="40" height="18" rx="9" fill="none" stroke="#2F3840" stroke-width="8"/><rect x="28" y="2.5" width="40" height="18" rx="9" fill="none" stroke="#D5DDE4" stroke-width="4.5"/><path d="M6 22Q6 14 14 14H82Q90 14 90 22V34Q90 40 84 40H12Q6 40 6 34Z" fill="url(#cfClipG)" stroke="#2F3840" stroke-width="2"/><circle cx="20" cy="28" r="3" fill="#56616B"/><circle cx="76" cy="28" r="3" fill="#56616B"/></svg>'
+  + '<svg class="cf-star" viewBox="0 0 32 32"><defs><linearGradient id="cfStarG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF0A0"/><stop offset=".5" stop-color="#FFC21A"/><stop offset="1" stop-color="#E08A00"/></linearGradient></defs><path d="M16 2.5L19.9 11.2L29.3 12.1L22.2 18.4L24.3 27.7L16 22.9L7.7 27.7L9.8 18.4L2.7 12.1L12.1 11.2Z" fill="url(#cfStarG)" stroke="#7A4A00" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+// traços da seta ao longo de uma curva (7 px de traço, 5 de espaço), cada um acende num tempo
+function profArrow(p, t0) {
+  const pt = t => { const u = 1 - t; return [0, 1].map(i => u * u * u * p[0][i] + 3 * u * u * t * p[1][i] + 3 * u * t * t * p[2][i] + t * t * t * p[3][i]); };
+  const pts = Array.from({length: 241}, (_, i) => pt(i / 240)), cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const at = d => { const i = Math.max(1, cum.findIndex(c => c >= d)), f = (d - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1); return [pts[i - 1][0] + f * (pts[i][0] - pts[i - 1][0]), pts[i - 1][1] + f * (pts[i][1] - pts[i - 1][1])]; };
+  let h = '', t = t0; const f1 = v => v.toFixed(1);
+  for (let d = 0; d + 7 <= cum[cum.length - 1] - 4; d += 12) { const a = at(d), b = at(d + 7); h += `<path class="pd" style="--d:${t.toFixed(3)}s" d="M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}"/>`; t += .055; }
+  const e = p[3], q = p[2], an = Math.atan2(e[1] - q[1], e[0] - q[0]), a1 = an + Math.PI - .62, a2 = an + Math.PI + .62;
+  return h + `<path class="pp" style="--d:${t.toFixed(3)}s" d="M${f1(e[0] + 10 * Math.cos(a1))} ${f1(e[1] + 10 * Math.sin(a1))}L${e[0]} ${e[1]}L${f1(e[0] + 10 * Math.cos(a2))} ${f1(e[1] + 10 * Math.sin(a2))}" stroke-linejoin="round"/>`;
+}
+const PROF_OV = '<svg class="cf-ov" viewBox="0 0 232 280"><circle class="cf-ring" cx="116" cy="146" r="72" fill="none" stroke="#7CFF2E" stroke-width="4"/><g class="cf-tat" fill="none" stroke="#B9FF5C" stroke-width="3.5" stroke-linecap="round">'
+  + '<circle class="pm" style="--d:.9s" cx="40" cy="214" r="8"/><circle class="pm" style="--d:1s" cx="192" cy="78" r="8"/><path class="pm" style="--d:1.1s" d="M185 207L199 221M199 207L185 221"/>'
+  + profArrow([[36, 200], [22, 170], [22, 118], [54, 70]], 1.15) + profArrow([[182, 70], [176, 50], [158, 40], [132, 42]], 1.9) + '</g></svg>';
+function profDeco() {
+  const R = crnd, ball = (x, y, z, dl, bx, sp) => `<i class="ball" style="--x:${x}px;--y:${y}px;--z:${z}px;--dl:${dl}s;--bx:${bx}px;--sp:${sp}deg">${profBall()}</i>`;
+  return {
+    before: PROF_AP,
+    body: PROF_OV + PROF_TOP,
+    fxb: ball(-52, 6, 40, .35, -120, 360) + ball(250, -28, 32, .5, 120, -360) + `<i class="cone" style="--x:-30px;--y:252px;--dl:.66s">${PROF_CONE}</i><i class="cone" style="--x:268px;--y:260px;--dl:.76s">${PROF_CONE}</i>`
+      + cparts(6, j => `<i class="chalk" style="--x:${12 + j * 15}%;--z:${Math.round(R(8, 14))}px;--dx:${Math.round(R(-20, 20))}px;--dy:${Math.round(R(-220, -170))}px;--dl:${(.7 + j * .35).toFixed(2)}s"></i>`),
+    fxf: ball(224, 232, 48, .7, 170, 420) + ball(-38, -36, 28, .55, -100, 300) + [34, 76, 116, 160, 200].map((x, j) => `<i class="puff" style="--x:${x}px;--z:${[22, 28, 24, 28, 22][j]}px;--dx:${Math.round((x - 116) * .55)}px"></i>`).join('')
+  };
+}
 function callDeco(k, C) {
   const R = crnd;
   switch (k) {
@@ -456,6 +489,7 @@ function callDeco(k, C) {
     case 'palpite': return {body: '<span class="cf-no">Nº 0427</span>', fxf: cparts(22, j => `<i style="--x:${Math.round(R(-40, 140))}%;--c:${[C, '#2cc160', '#fff', '#ff4f8b'][j % 4]};--dx:${Math.round(R(-50, 50))}px;--r:${Math.round(R(200, 720))}deg;--dl:${(j * .11).toFixed(2)}s"></i>`)};
     case 'mestres': return {after: cparts(8, j => `<span class="cf-card" style="--dl:${(-j / 8 * 4.4).toFixed(2)}s"></span>`), fxb: cparts(8, j => `<i style="--x:${10 + j * 11}%;--z:${Math.round(R(24, 40))}px;--dx:${Math.round(R(-30, 30))}px;--dy:${Math.round(R(-200, -150))}px;--dl:${(j * .3).toFixed(2)}s"></i>`)};
     // O Grande Assalto: sol retrô listrado atrás, dois tacos de beisebol cruzados e cartas de pôr do sol subindo
+    case 'professor': return profDeco();
     case 'assalto': return {before: ASSALTO_BG, fxf: cparts(10, j => `<i style="--x:${Math.round(R(-8, 96))}%;--dx:${Math.round(R(-60, 60))}px;--dy:${Math.round(R(-300, -200))}px;--r:${Math.round(R(-220, 220))}deg;--dl:${(j * .22).toFixed(2)}s"></i>`)};
   }
   // medalhão (skin sem família desenhada): brilhos na cor do personagem subindo
@@ -1523,12 +1557,12 @@ ACT.leaveGo = () => {
   if (tor) { tor.l++; tExit(); go('torneios', {}, {noHist: true, reset: true}); toast(`Você saiu da partida · conta como derrota no ${tor.name}`); } else leaveGame();
 };
 const DECKS = [['estrela', 'Liquid']];
-DECKS.push(['assalto', 'O Grande Assalto', 'assalto']); // verso da família (pôr do sol com tacos cruzados) · aparece para quem tem a O Grande Assalto
+DECKS.push(['assalto', 'O Grande Assalto', 'assalto'], ['professor', 'Hora da Aula', 'professor']); // verso da família (pôr do sol com tacos cruzados) · aparece para quem tem a O Grande Assalto
 const decksOwned = () => DECKS.filter(([k, l, need]) => !need || ST.owned[need]); // só o verso Estrela (o Tradicional vermelho saiu em 28/10, como no Figma)
 function deckBack(k, size = 'S') { const cur = ST.deck; ST.deck = k; const h = cardHTML(null, size, true); ST.deck = cur; return h; }
 function refreshBacks() { document.querySelectorAll('.card.back').forEach(el => { [...el.classList].filter(c => c.startsWith('dk-')).forEach(c => el.classList.remove(c)); if (ST.deck !== 'estrela') el.classList.add('dk-' + ST.deck); }); }
 /* ---------- customize-sheet · Personalizar (avatar · mesa · baralho) · muda na hora ---------- */
-const MESAS = [['azul', 'Azul', null], ['vermelha', 'Vermelha', null], ['bar', 'Bar', null], ['reis', 'Reis do baralho', 'reis'], ['laje', 'Resenha da Laje', 'laje'], ['portaria', 'Plantão da Portaria', 'portaria'], ['live', 'Live do Baralho', 'live'], ['assalto', 'O Grande Assalto', 'assalto']];
+const MESAS = [['azul', 'Azul', null], ['vermelha', 'Vermelha', null], ['bar', 'Bar', null], ['reis', 'Reis do baralho', 'reis'], ['laje', 'Resenha da Laje', 'laje'], ['portaria', 'Plantão da Portaria', 'portaria'], ['live', 'Live do Baralho', 'live'], ['assalto', 'O Grande Assalto', 'assalto'], ['professor', 'Hora da Aula', 'professor']];
 function personalizar() {
   const tile = (on, locked, inner, label, data) => `<div role="button" tabindex="0" class="ctile ${on ? 'on' : ''} ${locked ? 'locked' : ''}" ${data}><span class="mini">${inner}${locked ? tag('Loja') : ''}</span><span class="lb">${label}</span></div>`;
   const avs = [['nenhum', 'ela', null]];
