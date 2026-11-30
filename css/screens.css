@@ -65,6 +65,16 @@
 .home .stage .acts{display:flex;gap:8px;align-items:center}
 .home .stage .acts .btn{flex:1;height:64px;border-radius:24px;font:600 16px/1.2 var(--f-display)}
 .home .stage .acts .atile{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+/* Treino | Partida Rápida | Salas (30/nov) */
+.home .stage .acts .qpb{flex-direction:column;gap:2px;padding:0 12px}
+.home .stage .acts .qpb b{font:600 18px/1.1 var(--f-display)}
+.home .stage .acts .qpb small{font:500 11px/1.2 var(--f-ui);color:var(--text-on-color-muted)}
+.bsheet.qp .qp-tx{margin:0;font:400 14px/1.4 var(--f-ui);color:var(--text-subtle)}
+.bsheet.qp .qp-games{display:flex;gap:8px;padding-top:12px}
+.bsheet.qp .qp-games .gb{flex:1;width:auto;height:64px;cursor:pointer}
+.bsheet.qp .qp-sum{padding:10px 12px;border-radius:12px;background:var(--bga-strong-50);box-shadow:inset 0 0 0 1px var(--border-muted);font:500 12px/1.3 var(--f-ui);color:var(--text-subtle)}
+.bsheet.qp .btn.pri.l{height:56px}
+.bsheet.qp .qp-lnk{align-self:center;padding:4px 8px;font:600 14px/1.2 var(--f-display);color:var(--text-default);text-decoration:underline;text-underline-offset:3px}
 /* lobby (sem skin): Treino ao lado do Jogar, igual à Home com skin (Figma M01/D01, 03/11) */
 .lobby .sec .acts{display:flex;gap:8px;align-items:center}
 .lobby .sec .acts .btn{flex:1;height:64px;border-radius:24px;font:600 16px/1.2 var(--f-display)}

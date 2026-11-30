@@ -222,7 +222,7 @@ SCREENS.jogos = {cls: 'home', render: () => {
   const g = game();
   return `${header()}<div class="stage"><video src="${stageVid()}" autoplay muted loop playsinline preload="auto" poster="${stagePoster()}"></video><i class="shade"></i>
     <div class="ct"><div class="gl">${GAMES.map(x => gameBlock(x, x.id === g.id, `data-hgame="${x.id}"`)).join('')}</div>
-      <div class="acts"><button class="atile" data-a="treino">${ic('joystick')}Treino</button>${btn(`Jogar ${g.name}`, 'pri', 'l', 'data-a="homePlay"')}<button class="atile" data-a="criarSala">${ic('key')}Criar sala</button></div></div>
+      <div class="acts"><button class="atile" data-a="treino">${ic('joystick')}Treino</button><button class="btn pri l qpb" data-a="quickSheet"><b>Partida Rápida</b><small>Escolher jogos</small></button><button class="atile" data-a="goSalas">${ic('truco')}Salas</button></div></div>
     <div class="gr"><button class="lojab" data-a="lojaHome" aria-label="Loja · novidades"><span class="ring"></span>${ic('loja')}<span>Loja</span>${tag('Novo', 'danger')}</button>${misButton()}</div></div>
     ${ST.reward && ST.reward.later ? `<span class="hint-pill rw-hint">Recompensa guardada · toque no seu perfil</span>` : ''}
     ${navbar('jogos')}`;
@@ -245,6 +245,35 @@ Object.assign(ACT, {
     if (!playableSel()) { ST.game = 'truco'; ST.variant = 'Mineiro'; }
     startQueue('Treino');
   }
+});
+
+/* Partida Rápida da Home (Figma ✲ Matchmaking MI02/MI03): marca os jogos e entra na primeira mesa que aparecer.
+   A fileira da Home é sempre Treino | Partida Rápida | Salas (pedido dela em 30/nov). */
+const QP = {sel: []};
+const qpGames = () => GAMES.filter(x => playableSel(x.id, defVariant(x)));
+const qpList = ids => { const n = ids.map(id => gameById(id).name); return n.length < 2 ? n.join('') : `${n.slice(0, -1).join(', ')} e ${n[n.length - 1]}`; };
+const qpSum = () => QP.sel.length ? `A busca leva: ${qpList(QP.sel)}` : 'Marque pelo menos um jogo';
+Object.assign(ACT, {
+  quickSheet: () => {
+    QP.sel = QP.sel.filter(id => qpGames().some(x => x.id === id));
+    openSheet(`${sheetHead('search', 'Partida Rápida')}
+      <p class="qp-tx">Marque os jogos que você topa jogar. Você entra na primeira mesa que aparecer.</p>
+      <div class="qp-games">${qpGames().map(x => gameBlock(x, QP.sel.includes(x.id), `data-a="qpToggle:${x.id}" aria-pressed="${QP.sel.includes(x.id)}"`)).join('')}</div>
+      <div class="qp-sum" aria-live="polite">${qpSum()}</div>
+      ${btn('Buscar partida', 'pri', 'l', `data-a="qpGo" ${QP.sel.length ? '' : 'disabled'}`, 'wide')}
+      <button class="qp-lnk" data-a="goSalas">Escolher sala por sala</button>`, {cls: 'qp'});
+  },
+  qpToggle: (id, el) => {
+    const i = QP.sel.indexOf(id); if (i < 0) QP.sel.push(id); else QP.sel.splice(i, 1);
+    const on = QP.sel.includes(id); el.classList.toggle('on', on); el.setAttribute('aria-pressed', on);
+    $('.qp .qp-sum').textContent = qpSum(); $('.qp [data-a="qpGo"]').disabled = !QP.sel.length;
+  },
+  qpGo: () => {
+    if (!QP.sel.length) return;
+    ST.game = QP.sel[Math.floor(Math.random() * QP.sel.length)]; ST.variant = defVariant(game());
+    closeSheet(); startQueue(game().pfx + (100 + Math.floor(Math.random() * 60)));
+  },
+  goSalas: () => { closeSheet(); go('lobby', {}, {noHist: true}); }
 });
 
 /* ======================================================================
