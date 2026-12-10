@@ -96,3 +96,7 @@ body.dk-rail .dkr,body.dk-ob .dkr{display:none}
 /* ---------- notificações: o painel cai do sino do header ---------- */
 body.dk .ndrop{position:fixed;inset:var(--dkh) 0 0 0;z-index:120;background:transparent}
 body.dk .ndrop .panel{left:auto;right:16px;top:8px;width:400px;max-height:calc(100% - 32px)}
+
+/* accent claro: texto escuro em cima do accent e do botão verde (botões da partida, Comprar/Resgatar, Partida Rápida, valor escolhido, filtro Todos, 1º do pódio) */
+.btn.primary,.btn.ok,.home .stage .acts .qpb small,.sp.on:not(.ini) .st .v,.gb.on[style*="game-todos"],.podium .p.n1 .blk{color:var(--btn-primary-text)}
+.home .stage .acts .qpb small{opacity:.75}
