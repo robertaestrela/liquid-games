@@ -43,6 +43,7 @@
   --table-card-top:#1f5a4a; --table-card-bottom:#0f2e2a; --table-stake:#ffc841;
   --plus-bg:#52de7e; --plus-icon:#111113;
   --btn-success-top:#52de7e; --btn-success-bg:#1f9a4a; /* DS button-glass ☰ Type=Success (Comprar) */
+  --btn-danger-top:#ff6b6e; --btn-danger-bg:#c72c3d; --glow-error:#ef445266; /* DS button-glass ☰ Type=Danger (Cancelar busca) */
   /* cards */
   --card-face:#ffffff; --card-border:#9ea2a4; --suit-red:#c72c3d; --suit-black:#141922; --back-top:#1b667d; --back-bottom:#003848;
   /* seat timer */

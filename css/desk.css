@@ -49,17 +49,22 @@ body.dk .dkh{position:fixed;left:0;right:0;top:0;height:var(--dkh);z-index:100;d
 body.dk-ob .dkh .mid,body.dk-ob .dkh .right{visibility:hidden}
 
 /* ---------- menu (um só para o produto todo: os itens da navbar + conta) ---------- */
-body.dk .dkl{position:fixed;left:0;top:var(--dkh);bottom:0;width:var(--dkl);z-index:90;display:flex;flex-direction:column;gap:8px;padding:16px;background:var(--bg-subtle);box-shadow:inset -1px 0 0 var(--border-muted);overflow-y:auto;scrollbar-width:none}
+body.dk .dkl{position:fixed;left:0;top:var(--dkh);bottom:0;width:var(--dkl);z-index:90;display:flex;flex-direction:column;gap:2px;padding:16px;background:var(--bg-subtle);box-shadow:inset -1px 0 0 var(--border-muted);overflow-y:auto;scrollbar-width:none}
 body.dk-ob .dkl{display:none}
 .dkl::-webkit-scrollbar{display:none}
-.dkl .lb{padding:8px 12px 4px;font:500 10px/1 var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--text-subtle)}
-.dkl .it{position:relative;width:100%;height:48px;display:flex;align-items:center;gap:12px;padding:0 12px;border-radius:16px;font:500 14px/1 var(--f-ui);color:var(--text-muted);transition:background .15s,color .15s}
+.dkl .lb{flex:none;padding:0 12px;font:500 8px/1 var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--text-subtle)}
+.dkl .it{position:relative;flex:none;width:100%;height:48px;display:flex;align-items:center;gap:12px;padding:0 12px;border-radius:16px;font:500 14px/1 var(--f-ui);color:var(--text-muted);transition:background .15s,color .15s}
+.dkl .it>span{flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dkl .it .tag{flex:none}
+.dkl .it .tag.novo{text-transform:uppercase}
 .dkl .it .ic{width:32px;height:32px;opacity:.75}
 .dkl .it:hover{background:var(--bga-strong-50);color:var(--text-default)}
 .dkl .it.on{background:var(--bga-secondary-16);box-shadow:inset 0 0 0 1px var(--hl-subtle),0 0 20px var(--glow-info);color:var(--text-on-color);font-weight:600}
 .dkl .it.on .ic{opacity:1}
-.dkl hr{width:100%;height:1px;margin:8px 0;border:0;background:var(--border-muted)}
-.dkl .ft{margin-top:auto;padding:16px 12px 0;font:500 10px/1.5 var(--f-ui);color:var(--text-subtle)}
+.dkl hr{flex:none;width:100%;height:1px;margin:4px 0;border:0;background:var(--border-muted)}
+.dkl .ft{margin-top:auto;padding:24px 12px 0;display:flex;flex-direction:column;gap:4px;font:500 8px/1 var(--f-ui);color:var(--text-subtle)}
+.dkl .ft span:nth-of-type(n+2){text-transform:uppercase;line-height:1}
+.dkl .ft hr{margin:4px 0}
 .dkl .busy{display:none;align-items:center;gap:8px;padding:12px;border-radius:12px;background:var(--sysa-success-25);font:500 12px/1.2 var(--f-ui);color:var(--text-default)}
 .dkl .busy i{width:8px;height:8px;border-radius:50%;background:var(--sys-success);box-shadow:0 0 8px var(--glow-success);flex:none}
 /* trilho (1024–1279): só ícone + rótulo curto, como a navbar do celular */
@@ -75,15 +80,18 @@ body.dk-busy .dkl .it,body.dk-busy .dkh .mid,body.dk-busy .dkh .right,body.dk-bu
 /* ---------- chat ao vivo (lado direito) ---------- */
 body.dk .dkr{position:fixed;right:0;top:var(--dkh);bottom:0;width:var(--dkr);z-index:90;display:flex;flex-direction:column;background:var(--bg-subtle);box-shadow:inset 1px 0 0 var(--border-muted)}
 body.dk-rail .dkr,body.dk-ob .dkr{display:none}
-.dkr .dkc-h{flex:none;display:flex;align-items:center;gap:12px;padding:16px 16px 12px}
-.dkr .dkc-h .ic{width:40px;height:40px}
-.dkr .dkc-h .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-.dkr .dkc-h b{font:600 16px/1.2 var(--f-display)}
+.dkr .dkc-h{flex:none;display:flex;align-items:center;gap:8px;padding:12px 12px 8px}
+.dkr .dkc-h .ic{width:24px;height:24px}
+.dkr .dkc-h .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.dkr .dkc-h b{font:600 14px/1.2 var(--f-display)}
 .dkr .dkc-h small{display:flex;align-items:center;gap:6px;font:500 12px/1.2 var(--f-ui);color:var(--text-muted)}
 .dkr .dkc-h small i{width:8px;height:8px;border-radius:50%;background:var(--sys-success);box-shadow:0 0 8px var(--glow-success);flex:none}
-.dkr .dkc-tabs{flex:none;display:flex;gap:4px;padding:8px 12px 4px}
-.dkr .dkc-tabs .gb.mini{height:56px;border-radius:12px}
-.dkr .dkc-tabs .gb.mini .ic{width:32px;height:32px}
+.dkr .dkc-tabs{flex:none;display:flex;gap:4px;padding:0 12px 8px}
+.dkr .ctab{flex:1 1 0;min-width:0;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;border-radius:8px;background:var(--bga-strong-50);box-shadow:inset 0 0 0 1px var(--hl-subtle);font:500 10px/1 var(--f-ui);color:var(--text-on-color);transition:background .15s}
+.dkr .ctab .ic{width:20px;height:20px}
+.dkr .ctab span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dkr .ctab:hover{background:var(--bga-strong-75)}
+.dkr .ctab.on{background:var(--gc);box-shadow:none}
 .dkr .dkc-tabs[hidden]{display:none}
 .dkr .feed{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;padding:8px 0;scrollbar-width:none;box-shadow:inset 0 1px 0 var(--border-muted)}
 .dkr .feed::-webkit-scrollbar{display:none}
@@ -97,6 +105,178 @@ body.dk-rail .dkr,body.dk-ob .dkr{display:none}
 body.dk .ndrop{position:fixed;inset:var(--dkh) 0 0 0;z-index:120;background:transparent}
 body.dk .ndrop .panel{left:auto;right:16px;top:8px;width:400px;max-height:calc(100% - 32px)}
 
-/* accent claro: texto escuro em cima do accent e do botão verde (botões da partida, Comprar/Resgatar, Partida Rápida, valor escolhido, filtro Todos, 1º do pódio) */
+/* ---------- miolo largo (desktop v2): a tela ocupa o meio inteiro, sem a coluna 9:16 · Figma central-desktop ---------- */
+body.dk-wide .phone{width:100%;height:100%;border-radius:0;box-shadow:none;background:transparent;transform:none!important}
+body.dk-wide #view{padding:32px;background:var(--bg-default)}
+body.dk-wide #view.home{padding-top:32px}
+.btn.glass{background:var(--bga-strong-50);box-shadow:inset 0 0 0 1px var(--hl-subtle);color:var(--text-default)}
+.btn.glass .ic{width:24px;height:24px}
+.btn.glass:hover{background:var(--bga-strong-75)}
+.dkc{flex:1;min-height:0;display:flex;border-radius:24px;background:var(--bg-subtle);box-shadow:inset 0 0 0 1px var(--border-muted);overflow:hidden}
+/* palco: personagem (240–400 de largura), vídeo sempre no topo e no centro */
+.dkc .palco{position:relative;flex:1 1 400px;min-width:240px;max-width:400px;overflow:hidden;background:var(--bg-default)}
+.dkc .palco video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center}
+.dkc .palco .shade{position:absolute;left:0;right:0;bottom:0;height:320px;background:linear-gradient(180deg,transparent,var(--bg-subtle));pointer-events:none}
+.dkc .palco .skin{position:absolute;left:24px;right:24px;bottom:24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.dkc .palco .skin .tx{display:flex;flex-direction:column;gap:4px;min-width:0}
+.dkc .palco .skin small{font:500 10px/1 var(--f-ui);color:var(--text-muted)}
+.dkc .palco .skin b{font:600 16px/1.2 var(--f-display);color:var(--text-default)}
+/* painel: rola sozinho, o vídeo fica parado */
+.dkc .painel{flex:1 1 384px;min-width:384px;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:40px 48px;scrollbar-width:thin;scrollbar-color:var(--border-muted) transparent}
+.dkc .painel>*{flex:none}
+.dkc .cab{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding-bottom:12px}
+.dkc .cab h1{margin:0;font:700 32px/1.2 var(--f-display);letter-spacing:-.01em;white-space:nowrap;color:var(--text-default)}
+.dkc .help{flex:none;display:flex;align-items:center;gap:6px;height:30px;margin-top:4px;padding:4px 12px 4px 4px;border-radius:999px;background:var(--bga-strong-75);box-shadow:inset 0 0 0 1px var(--hl);font:500 10px/1 var(--f-ui);color:var(--text-default)}
+.dkc .help i{width:20px;height:20px;border-radius:10px;display:grid;place-items:center;background:var(--border-focus);font:600 12px/1 var(--f-display);font-style:normal;color:#fff}
+.dkc .grp{display:flex;flex-direction:column;gap:12px;padding:20px 24px;border-radius:16px;background:var(--bga-strong-25)}
+.dkc .gh{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.dkc .gh .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.dkc .gh .tx b{font:600 16px/1.2 var(--f-display);color:var(--text-default)}
+.dkc .gh .tx small{font:400 12px/1.5 var(--f-ui);color:var(--text-muted)}
+.dkc .gh.row{gap:12px}
+.dkc .gh .gi .ic{width:40px;height:40px}
+.dkc .gh .acts{flex:none;display:flex;align-items:center;gap:16px}
+.dkc .lnk{flex:none;font:700 12px/1.5 var(--f-ui);color:var(--text-default);text-decoration:underline;text-underline-offset:2px}
+.dkc .lnk:hover{color:var(--text-brand)}
+/* Jogos: blocos marcáveis com selo (+ marcar · ✓ marcado · cadeado) */
+.dkc .qts{display:flex;flex-wrap:wrap;gap:8px;padding-top:8px}
+.dkc .qt{position:relative;flex:1 1 0;min-width:40px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 0;border-radius:16px;background:var(--bga-strong-50);box-shadow:inset 0 0 0 1px var(--hl-subtle);font:500 10px/1 var(--f-ui);color:var(--text-on-color);transition:background .15s,box-shadow .15s}
+.dkc .qt>.ic{width:40px;height:40px}
+.dkc .qt:hover{background:var(--bga-strong-75)}
+.dkc .qt.on{background:var(--gc);box-shadow:inset 0 0 0 1px var(--hl)}
+.dkc .qt.lock{opacity:.5;cursor:default}
+.dkc .qt .selo{position:absolute;right:-6px;top:-6px;width:20px;height:20px;border-radius:10px;display:grid;place-items:center;background:var(--bg-raised);box-shadow:inset 0 0 0 1px var(--hl)}
+.dkc .qt .selo svg{width:10px;height:10px;fill:var(--text-default)}
+.dkc .qt .selo .ic{width:10px;height:10px}
+.dkc .qt.on .selo{background:#fff;box-shadow:none}
+.dkc .qt.on .selo svg{width:20px;height:20px;fill:var(--sys-success)}
+.dkc .aviso{padding:10px 12px;border-radius:12px;background:var(--bg-raised);box-shadow:inset 0 0 0 1px var(--hl);font:500 10px/1.2 var(--f-ui);color:var(--text-muted)}
+/* fileiras de botões: quebram com no mínimo 160 de largura */
+.dkc .brow{display:flex;flex-wrap:wrap;gap:12px}
+.dkc .brow>.btn,.dkc .brow>span{flex:0 0 auto;min-width:0}
+.dkc .brow.fill>.btn{flex:1 1 160px}
+.dkc .jogar .brow>span{flex:1 1 160px;display:flex}
+.dkc .jogar .brow .cta{flex:1}
+.dkc .jogar .brow .cta:disabled{background:var(--bg-raised);box-shadow:none;color:var(--text-disabled);opacity:1}
+/* Loja: compras diretas (skin-pack-card S + preço) */
+.dkc .pks{display:flex;flex-wrap:wrap;gap:12px}
+.dkc .pk{flex:1 1 140px;min-width:0;display:flex;flex-direction:column;gap:6px;text-align:left}
+.dkc .pk .art{position:relative;height:96px;border-radius:16px;background-color:var(--bg-raised);background-size:cover;box-shadow:inset 0 0 0 1px var(--hl-subtle);overflow:hidden;transition:transform .15s}
+.dkc .pk:hover .art{transform:translateY(-2px)}
+.dkc .pk .art .tag{position:absolute;left:6px;top:6px}
+.dkc .pk .art .pp{position:absolute;right:6px;bottom:6px;padding:4px 8px;border-radius:999px;background:var(--bga-strong-75);box-shadow:inset 0 0 0 1px var(--hl);font:600 12px/1.2 var(--f-display);color:var(--text-default)}
+.dkc .pk b{padding-left:2px;font:700 12px/1.5 var(--f-ui);color:var(--text-default);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dkc .pk small{padding-left:2px;margin-top:-6px;font:500 8px/1 var(--f-ui);color:var(--text-muted)}
+/* folhas no miolo largo viram janela no meio (480) */
+body.dk-wide .veil{align-items:center;justify-content:center;border-radius:0}
+body.dk-wide .bsheet{width:480px;max-height:calc(100% - 64px);padding-bottom:24px;border-radius:24px;animation:fade .2s both}
+body.dk-wide .bsheet .handle{display:none}
+
+/* chat compacto do painel (DS chat-message / chat-card / chat-composer, aprovado 26/nov): avatar 24, texto 12, nick em negrito */
+.dkr .cmsg{gap:4px;padding:4px 12px}
+.dkr .cmsg .row{gap:6px}
+.dkr .cmsg .row>button{flex:none;width:40px;display:flex;justify-content:center}
+.dkr .cmsg .av.s{--s:24px}
+.dkr .cmsg .ln{gap:4px;padding-top:3px;font:500 12px/1.5 var(--f-ui)}
+.dkr .cmsg .ln b{font-weight:700}
+.dkr .cmsg.of,.dkr .cmsg.es{box-shadow:none}
+.dkr .ccard{gap:10px;padding:8px 10px;margin-left:46px;border-radius:12px}
+.dkr .ccard .ic{width:32px;height:32px}
+.dkr .composer{gap:6px;padding:8px 12px 12px}
+
+/* ---------- Salas (Figma DSI01–DSI04 / HD): central sem palco, filtros e faixas quebram linha com largura mínima ---------- */
+.dkc.np .painel{flex:1 1 auto;min-width:0}
+.dkc .cab.jg{align-items:center;gap:24px;padding-bottom:0}
+.dkc .jogos{flex:1;min-width:0;display:flex;gap:8px;padding-top:12px}
+.dkc .jogos .gb{flex:1 1 0;width:auto;min-width:52px;cursor:pointer}
+.dkc .cab.jg .help{margin-top:12px}
+.dkc .flt,.dkc .fj,.dkc .tcs{display:flex;flex-wrap:wrap;gap:12px}
+.dkc .flt .tabs{flex:1 1 240px;min-width:240px}
+.dkc .fj .qstrip,.dkc .tcs .qstrip{flex:1 1 280px;height:48px}
+.dkc .tcs .bt{flex:none;display:flex;gap:12px}
+.dkc .grp.mesas{flex:1 0 auto}
+.dkc .grp.mesas .gh .ct{flex:none;font:500 10px/1 var(--f-ui);color:var(--text-subtle)}
+.dkc .tgrid{display:flex;flex-wrap:wrap;gap:16px 12px;padding-top:8px}
+.dkc .tgrid .tgl{flex:none;width:112px;cursor:pointer;transition:transform .12s}
+.dkc .tgrid .tgl:hover{transform:translateY(-2px)}
+.dkc .qstrip:hover{background:var(--bga-strong-50)}
+.dkc .lb-vazio{flex:1;justify-content:center}
+body.dk-wide .bsheet.lbm,body.dk-wide .bsheet.fila.bon{width:440px}
+
+/* fila no desktop: modal 480 (DMM01/DMM02); a pílula da busca fica embaixo, no meio */
+body.dk .qpill{bottom:24px}
+
+/* modal aberto no desktop (Figma DSI05–DSI08, DMM01/DMM02): o véu escurece a tela toda, topo, menu e chat também */
+body.dk:has(#sheet .veil) .dkh::after,body.dk:has(#sheet .veil) .dkl::after,body.dk:has(#sheet .veil) .dkr::after{content:"";position:fixed;z-index:20;background:var(--bga-default-75);animation:fade .2s both}
+body.dk:has(#sheet .veil) .dkh::after{left:0;right:0;top:0;height:var(--dkh)}
+body.dk:has(#sheet .veil) .dkl::after{left:0;top:var(--dkh);bottom:0;width:var(--dkl)}
+body.dk:has(#sheet .veil) .dkr::after{right:0;top:var(--dkh);bottom:0;width:var(--dkr)}
+body.dk:has(#sheet .mmq) .dkl .busy{display:none}
+
+/* ---------- partida larga (desktop v2 · Figma GPI01–GPI06 · Partida) ----------
+   cartão no miolo (margem 32, raio 24, padding 24) → placar centralizado → mesa horizontal 16:9 (raio 16, borda) → barra do jogo.
+   O chat da mesa fica só no painel da direita: a barra perde o Chat (no trilho, sem painel, o Chat volta). */
+body.dk-game #scr-game{inset:32px;padding:24px;border-radius:24px;background:var(--bg-subtle);box-shadow:inset 0 0 0 1px var(--border-muted)}
+body.dk-game .hud{width:100%;max-width:400px;align-self:center;padding:0 0 12px;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+body.dk-game .vozbar{width:100%;max-width:400px;align-self:center;padding:0 0 12px;background:none}
+body.dk-game .jogo{margin-top:12px;border-radius:16px;isolation:isolate;background:var(--bg-default)}
+body.dk-game .jogo::after{content:"";position:absolute;inset:0;z-index:30;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--border-default);pointer-events:none}
+body.dk-game .mnav{height:auto;margin-top:12px;padding:12px 0 0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+body.dk-game .mnav button{height:56px;border-radius:16px}
+body.dk-game .mnav button:hover{background:var(--bga-strong-25)}
+body.dk-game:not(.dk-rail) .mnav [data-g="chat"]{display:none}
+/* mesa larga: lugares das laterais vão para a borda da mesa (--sp vem do fitBoard), as cartas jogadas por eles andam metade */
+#board{--sp:0px}
+#board #seat1,#board .fan[data-p="1"]{translate:var(--sp) 0}
+#board #seat3,#board .fan[data-p="3"]{translate:calc(var(--sp) * -1) 0}
+#board .played[data-p="1"]{translate:calc(var(--sp) * .45) 0}
+#board .played[data-p="3"]{translate:calc(var(--sp) * -.45) 0}
+/* telas baixas (notebook 1366×768, 1440×900): margens e barra mais justas para sobrar mesa */
+@media (max-height:900px){
+  body.dk-game #scr-game{inset:16px;padding:16px}
+  body.dk-game .hud,body.dk-game .vozbar{padding-bottom:8px}
+  body.dk-game .jogo{margin-top:8px}
+  body.dk-game .mnav{margin-top:8px;padding-top:8px}
+  body.dk-game .mnav button{height:48px}
+}
+/* ↳ Truco no desktop (Figma TRI01–TRI20): a mão, os botões e o monte abrem com a mesa larga; os leques abrem um pouco */
+#board #pote{translate:var(--sp) 0}
+#board #runBtn{translate:calc(var(--sp) * -.9) 0}
+#board #trucoBtn{translate:calc(var(--sp) * .9) 0}
+body.dk-game #board .fan>div{translate:calc(var(--k, 0) * 14px) 0}
+/* chamada TRUCO! / ACEITARAM / CORRERAM (TRI04–TRI10): tudo num bloco no meio da coluna, Correr e Aceitar juntos embaixo do Pedir SEIS! */
+body.dk-game .call.fam:not(.res){display:flex;flex-direction:column;align-items:center;justify-content:center}
+body.dk-game .call.fam .ccol{position:relative;top:auto;left:auto;right:auto}
+body.dk-game .call .resp{position:relative;left:auto;right:auto;bottom:auto;margin-top:48px;gap:48px}
+body.dk-game .call .resp .row{justify-content:center;gap:16px;width:auto}
+body.dk-game .call .resp .row .btn{width:auto;min-width:96px}
+body.dk-game .call .wait{position:relative;left:auto;bottom:auto;transform:none;margin-top:48px}
+/* vitória e derrota (TRI12 · TRI13): bloco no meio, botões logo abaixo do placar, na largura do placar */
+body.dk-game .call.res .rcol{justify-content:center}
+body.dk-game .call.res .score,body.dk-game .call.res .ractions{max-width:480px}
+body.dk-game .call.res .ractions{margin-top:0;padding-top:32px}
+/* letreiro do placar (TRI14–TRI17): só na largura do placar */
+body.dk-game .hudtick{left:calc(50% - 200px);right:calc(50% - 200px)}
+/* skin Lendária no desktop largo (Figma TRI04L · TRI12L, 10/dez): o vídeo 9:16 inteiro dentro de um card de cantos chanfrados com borda rosa → violeta
+   e o selo Lendária no topo; atrás, fundo violeta com o vídeo desfocado; textos e botões embaixo do card, como nas famílias */
+body.dk-game .call.lend .ccol{bottom:auto}
+body.dk-game .call.lend.lcd .lv{background:radial-gradient(60% 70% at 50% 45%,#3A1460,#1A0A2E 55%,#0A0414)}
+body.dk-game .call.lend.lcd .lv video{inset:-8%;width:116%;height:116%;object-fit:cover;filter:blur(48px) saturate(1.15);opacity:.32;animation:none;transform:none}
+.lcard{display:none}
+body.dk-game .call.lcd .lcard{display:block;position:relative;flex:none;height:min(508px,calc(100vh - 470px));min-height:300px;aspect-ratio:292/508;margin:0 auto 20px;filter:drop-shadow(0 0 22px rgba(255,79,163,.55)) drop-shadow(0 0 46px rgba(142,92,255,.4));animation:lCardIn .55s .15s cubic-bezier(.2,1.3,.4,1) backwards,lCardFloat 3s 1s ease-in-out infinite alternate}
+body.dk-game .call.res.lcd .lcard{height:min(440px,calc(100vh - 560px));margin-bottom:12px}
+body.dk-game .call.lcd .lcard::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#FFD6EC,#FF4FA3 45%,#8E5CFF);-webkit-clip-path:polygon(30px 0,calc(100% - 30px) 0,100% 30px,100% calc(100% - 30px),calc(100% - 30px) 100%,30px 100%,0 calc(100% - 30px),0 30px);clip-path:polygon(30px 0,calc(100% - 30px) 0,100% 30px,100% calc(100% - 30px),calc(100% - 30px) 100%,30px 100%,0 calc(100% - 30px),0 30px)}
+body.dk-game .call.lcd .lcard-v{position:absolute;inset:6px;background:#14081F;overflow:hidden;-webkit-clip-path:polygon(26px 0,calc(100% - 26px) 0,100% 26px,100% calc(100% - 26px),calc(100% - 26px) 100%,26px 100%,0 calc(100% - 26px),0 26px);clip-path:polygon(26px 0,calc(100% - 26px) 0,100% 26px,100% calc(100% - 26px),calc(100% - 26px) 100%,26px 100%,0 calc(100% - 26px),0 26px)}
+body.dk-game .call.lcd .lcard-v video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* o card fica embaixo da camada vermelha do CORRERAM e da DERROTA (como o shape das famílias) */
+body.dk-game .call.lcd .ccol>.lcard,body.dk-game .call.lcd .rcol>.lcard{z-index:auto!important}
+body.dk-game .call.lcd .lcard .ltag{position:absolute;top:-11px;left:50%;translate:-50% 0;z-index:2;margin:0}
+@keyframes lCardIn{from{transform:scale(.6);opacity:0}}
+@keyframes lCardFloat{to{transform:translateY(-6px)}}
+/* vitória e derrota com a Lendária: fundo e faixas em violeta e rosa (no lugar da cor da família) */
+body.dk-game .call.res.lcd{--fc:#8E5CFF!important;--r1:#3A1460!important;--r2:#1A0A2E!important;--r3:#0A0414!important;--sa:#FF4FA3!important;--sb:#8E5CFF!important}
+@media (prefers-reduced-motion:reduce){body.dk-game .call.lcd .lcard{animation:none}}
+
+/* accent claro: texto escuro em cima do accent (botões da partida, botão verde Comprar/Resgatar, Partida Rápida, valor escolhido, filtro Todos, 1º do pódio) */
 .btn.primary,.btn.ok,.home .stage .acts .qpb small,.sp.on:not(.ini) .st .v,.gb.on[style*="game-todos"],.podium .p.n1 .blk{color:var(--btn-primary-text)}
 .home .stage .acts .qpb small{opacity:.75}

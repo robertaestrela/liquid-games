@@ -56,7 +56,9 @@ const TIER_ART = {bar: 3, assalto: 4, professor: 3};
 // classe que o jogador está usando (comprada ou escolhida ao embarcar) · null = arte padrão
 const wearLvl = c => { const id = packOf(c), w = (ST.wear || {})[id]; return w != null ? w : (ST.cls || {})[id] != null ? ST.cls[id] : null; };
 // sufixo da arte: t explícito (null = padrão) ou, sem t, a classe do próprio jogador quando o personagem é o dele
-const tierSfx = (c, t) => { if (t === undefined) t = c === ST.crew ? wearLvl(c) : null; return t != null && TIER_ART[c] > t ? '_' + CLS[t].k : ''; };
+// classe cuja arte é a própria arte padrão (Hora da Aula: a Rara é a padrão, então não existem arquivos _rara dela)
+const TIER_SAME = {professor: 1};
+const tierSfx = (c, t) => { if (t === undefined) t = c === ST.crew ? wearLvl(c) : null; return t != null && TIER_ART[c] > t && TIER_SAME[c] !== t ? '_' + CLS[t].k : ''; };
 const photo = (crew, g, t) => crew === 'nenhum' ? A + 'ui/avatar_empty.webp' : `${A}photo/${crew}_${g}${tierSfx(crew, t)}.webp`;
 
 /* ---------- jogos ---------- */

@@ -13,7 +13,7 @@ const RM = {open: false, role: 'dono', game: 'truco', variant: 'Paulista', fmt: 
   players: [], invited: {}, timers: [], cd: 0, count: 0, view: '', q: '', pwTry: '', pwErr: false};
 let INV = null; // convite aberto pelo link (?sala=…)
 
-const newCode = () => Array.from({length: 4}, () => SALA_CH[Math.floor(Math.random() * SALA_CH.length)]).join('');
+const newCode = () => Array.from({length: 5}, () => SALA_CH[Math.floor(Math.random() * SALA_CH.length)]).join('');
 const newPw = () => String(Math.floor(Math.random() * 10000)).padStart(4, '0');
 const money2 = v => (+v).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 // "12,50", "12.5", "1.000,00" → número

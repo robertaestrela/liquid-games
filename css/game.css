@@ -31,7 +31,7 @@
 .mnav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 0;border-radius:20px;font:500 10px/1 var(--f-ui);color:var(--text-subtle)}
 .mnav button .ic{width:32px;height:32px}
 .mnav button .back{width:32px;height:32px;display:grid;place-items:center}
-.mnav button .back svg{width:13px;height:20px;fill:var(--text-default)}
+.mnav button .back svg{width:13px;height:20px;fill:var(--text-brand)}
 .mnav button:active{background:var(--bga-strong-50)}
 /* ---------- área do jogo ---------- */
 .jogo{flex:1;position:relative;overflow:hidden;background:var(--bg-default);min-height:0}
@@ -602,6 +602,13 @@
 /* verso da família Hora da Aula (Skins › 16 · Baralho especial, vetor PROFESSOR) */
 .card.back.dk-professor{background:url(../assets/deck/professor.svg) center/100% 100% no-repeat}
 .card.back.dk-professor .logo,.card.back.dk-professor::before{display:none}
+
+/* voz ligada (Figma match hud ◉ Voice · M06): pílula embaixo do placar, faz parte do HUD */
+.hud:has(+ .vozbar:not([hidden])){box-shadow:none}
+.vozbar{position:relative;z-index:5;flex:none;display:flex;justify-content:center;padding:0 12px 10px;background:var(--bg-subtle);box-shadow:inset 0 -1px 0 var(--border-muted)}
+.vpill{height:30px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:999px;background:var(--bga-strong-50);box-shadow:inset 0 0 0 1px var(--border-muted);font:500 12px/1 var(--f-ui);color:var(--text-default);white-space:nowrap}
+.vpill i{width:8px;height:8px;border-radius:50%;background:var(--sys-success);box-shadow:0 0 6px var(--sys-success)}
+.vpill img{width:16px;height:16px}
 
 /* Liquid: logo da marca no centro do pano de todas as mesas */
 .board .mesa::after{content:"";position:absolute;left:50%;top:47%;width:132px;height:132px;transform:translate(-50%,-50%);background:url(../assets/ui/logo-mark.svg) center/contain no-repeat;filter:brightness(0) invert(1);opacity:.1;pointer-events:none}

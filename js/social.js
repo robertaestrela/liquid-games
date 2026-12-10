@@ -35,6 +35,7 @@ function msgHTML(m, i) {
   return `<div class="cmsg ${of ? 'of' : es ? 'es' : ''}"><div class="row"><button data-a="${m.me || of ? 'noop' : 'playerCard:' + esc(m.who)}" aria-label="${esc(m.who)}">${avt}</button><div class="ln">${badge}<span class="tx"><b style="color:${nc}">${esc(m.who)}:</b> <span${of ? ' style="color:#5fc8eb"' : ''}>${esc(m.t)}</span></span></div></div>${card}</div>`;
 }
 SCREENS.chat = {cls: 'chat', render: () => {
+  if (!gameById(CHAT.game)) CHAT.game = ST.game; // o Chat Global só existe no painel do computador
   const g = gameById(CHAT.game), feed = feedOf(CHAT.game);
   return `<div class="pg-top">${header()}${ptop('Chat', {live: true, text: `${g.name} · ${ONLINE[g.id]} online`}, 'home')}</div>
     <div class="hscroll gtabs">${GAMES.map(x => gameBlock(x, x.id === g.id, `data-cgame="${x.id}"`)).join('')}</div>

@@ -9,7 +9,7 @@ function go(name, p = {}, opts = {}) {
   if (opts.reset) HIST = [];
   const keep = opts.keepScroll ? ($('#view .scroll') || {}).scrollTop : 0, keepX = opts.keepScroll ? $$('#view .hscroll').map(x => x.scrollLeft) : [];
   CUR = name; CURP = p;
-  const hv = $('#view .stage video'); if (hv) { HOME_VT.src = hv.getAttribute('src'); HOME_VT.t = hv.currentTime || 0; }
+  const hv = $('#view .stage video, #view .palco video'); if (hv) { HOME_VT.src = hv.getAttribute('src'); HOME_VT.t = hv.currentTime || 0; }
   const S = SCREENS[name], v = $('#view');
   v.className = 'scr ' + (S.cls || name);
   v.innerHTML = S.render(p);
@@ -32,7 +32,7 @@ function kickVideos() { $$('video[autoplay]').forEach(vd => { if (vd.paused && v
 ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(e => document.addEventListener(e, kickVideos, {capture: true, passive: true})); // o iPhone só libera no fim do toque
 document.addEventListener('visibilitychange', () => { if (!document.hidden) kickVideos(); });
 // usado pelos motores de jogo
-function show(id) { if (id === 'game') { closeSheet(); closeNotifs(); pauseViewVideos(); $('#view').hidden = true; $('#scr-game').hidden = false; requestAnimationFrame(() => typeof fitBoard === 'function' && fitBoard()); } }
+function show(id) { if (id === 'game') { closeSheet(); closeNotifs(); pauseViewVideos(); $('#view').hidden = true; $('#scr-game').hidden = false; requestAnimationFrame(() => { if (typeof fitBoard === 'function') fitBoard(); if (typeof vozPaint === 'function') vozPaint(); }); } }
 function refreshChrome() { const h = $('#view .hdr'); if (h) h.outerHTML = header(); paintDesk(); }
 
 document.addEventListener('click', e => {
@@ -158,56 +158,9 @@ function lobbyTables(g = game(), v = ST.variant) {
     return {id: g.pfx + n, val: TABLE_VALS[i], fmt: f, f, max, players, pts: g.pts(v), game: g.id, locked: !playableSel(g.id, v)};
   });
 }
-function stakeCarousel() {
-  const i = Math.max(0, STAKE_ORDER.indexOf(ST.stake)), sizes = ['S', 'M', 'L', 'M', 'S'];
-  return [-2, -1, 0, 1, 2].map((k, j) => { const v = STAKE_ORDER[(i + k + 5) % 5]; return stakePill(STAKES.find(x => x.v === v), sizes[j], k === 0, `data-stake="${v}" aria-label="Entrada ${fmt(v)}"`); }).join('');
-}
 const fmtLabel = () => formatOf(ST.game, ST.variant, ST.trucoMode);
-function soonNote() {
-  const g = game();
-  if (g.soon) return `A ${g.name} chega em breve. Por enquanto, jogue Truco, Cacheta, Buraco ou Poker.`;
-  if (g.id === 'sinuca') return 'A Sinuca brasileira chega em breve. Por enquanto, jogue a Bola 8.';
-  return `O ${ST.variant} chega em breve. Por enquanto, jogue Pif-Paf ou Cacheta.`;
-}
-SCREENS.lobby = {cls: 'lobby', render: () => {
-  const g = game(), ok = playableSel(), tbl = lobbyTables();
-  const rows = []; for (let i = 0; i < tbl.length; i += 2) rows.push(`<div class="tg-row">${tableCard(tbl[i])}${tbl[i + 1] ? tableCard(tbl[i + 1]) : ''}</div>`);
-  return `${header()}<div class="scroll"><div class="content">
-    <div class="hscroll games-row">${GAMES.map(x => gameBlock(x, x.id === g.id, `data-game="${x.id}"`)).join('')}</div>
-    ${g.soon ? '' : `<div class="modos">${tabs(g.variants, ST.variant, tabStyle(g, ST.variant), 'var')}<button class="bicon" data-a="rankGame" aria-label="Ranking ${doG(g)} ${g.name}">${ic('trophy')}</button></div>`}
-    ${g.id === 'truco' ? tabs(['1x1', '2x2'], ST.trucoMode, '', 'tmode', 'aria-label="Formato"') : ''}
-    <section class="sec"><div class="trow"><b>Partida rápida · ${fmtLabel()}</b><small>Taxa da mesa 10%</small></div>
-      <div class="stakes" id="stakes"><div class="track">${stakeCarousel()}</div></div>
-      <div class="acts">${ok ? `<button class="atile" data-a="treino">${ic('joystick')}Treino</button>` : ''}${btn(ok ? `Jogar · ${fmt(ST.stake)}` : 'Em breve', 'pri', 'l', `data-a="quickPlay" ${ok ? '' : 'disabled'}`, 'wide')}${ok ? `<button class="atile" data-a="criarSala">${ic('key')}Criar sala</button>` : ''}</div></section>
-    ${ok ? '' : `<p class="soon-note">${soonNote()}</p>`}
-    <section class="sec open"><div class="trow"><b>Mesas abertas</b><small>43 mesas</small></div>${rows.join('')}</section>
-    ${g.id === 'sinuca' ? '<p class="credit">Mesa 3D: “Pool Table” por EpicRatt (Sketchfab, CC BY 4.0), com cores alteradas.</p>' : ''}
-  </div></div>${navbar('lobby')}`;
-}, after: () => swipeStakes($('#stakes')),
-click: e => {
-  const t = e.target.closest('[data-game],[data-var],[data-tmode],[data-stake],[data-table]'); if (!t) return;
-  if (t.dataset.game) { ST.game = t.dataset.game; ST.variant = defVariant(game()); }
-  else if (t.dataset.var) ST.variant = t.dataset.var;
-  else if (t.dataset.tmode) ST.trucoMode = t.dataset.tmode;
-  else if (t.dataset.stake) ST.stake = +t.dataset.stake;
-  else if (t.dataset.table) { joinTable(t.dataset.table); return; }
-  rerender();
-}};
-function swipeStakes(el) {
-  if (!el) return; let x0 = null;
-  el.addEventListener('pointerdown', e => { x0 = e.clientX; });
-  el.addEventListener('pointerup', e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) < 30) return; const i = STAKE_ORDER.indexOf(ST.stake); ST.stake = STAKE_ORDER[(i + (dx < 0 ? 1 : -1) + 5) % 5]; rerender(); });
-}
-function joinTable(id) {
-  const t = lobbyTables().find(x => x.id === id); if (!t) return;
-  if (t.locked) { toast(game().soon ? `Em breve · a ${game().name} chega logo` : `Em breve · o ${ST.variant} ainda não abre`); return; }
-  ST.stake = t.val;
-  if (ST.game === 'truco') ST.trucoMode = t.f;
-  if (ST.game === 'poker') ST.variant = t.f;
-  startQueue(id);
-}
+// o lobby de mesas (Salas) mora em js/salas.js: filtros Todos, Sua fila, código, dupla e toque na mesa
 Object.assign(ACT, {
-  quickPlay: () => { if (playableSel()) startQueue(game().pfx + (100 + Math.floor(Math.random() * 60))); },
   rankGame: () => { RK.gfilter = ST.game; go('ranking'); }
 });
 
@@ -219,6 +172,7 @@ const stageVid = (c = ST.crew, g = ST.g, t) => `${A}video/stage/${c}_${g}${tierS
 const stagePoster = (c = ST.crew, g = ST.g, t) => `${A}video/stage/${c}_${g}${tierSfx(c, t)}.webp`;
 SCREENS.jogos = {cls: 'home', render: () => {
   if (!hasSkin()) return SCREENS.lobby.render();
+  if (DK.on) return dkHome(); // computador: Menu inicial do desktop v2 (Figma DI01/DI02), js/desk.js
   const g = game();
   return `${header()}<div class="stage"><video src="${stageVid()}" autoplay muted loop playsinline preload="auto" poster="${stagePoster()}"></video><i class="shade"></i>
     <div class="ct"><div class="gl">${GAMES.map(x => gameBlock(x, x.id === g.id, `data-hgame="${x.id}"`)).join('')}</div>
@@ -228,7 +182,7 @@ SCREENS.jogos = {cls: 'home', render: () => {
     ${navbar('jogos')}`;
 }, after: () => {
   // o vídeo do personagem segue em loop: volta do ponto em que estava
-  const v = $('#view .stage video'); if (v && HOME_VT.src === v.getAttribute('src')) v.addEventListener('loadedmetadata', () => { try { v.currentTime = HOME_VT.t % (v.duration || 1); } catch (e) {} }, {once: true});
+  const v = $('#view .stage video, #view .palco video'); if (v && HOME_VT.src === v.getAttribute('src')) v.addEventListener('loadedmetadata', () => { try { v.currentTime = HOME_VT.t % (v.duration || 1); } catch (e) {} }, {once: true});
 }, click: e => { const t = e.target.closest('[data-hgame]'); if (!t) return; ST.game = t.dataset.hgame; ST.variant = defVariant(game()); paintHomeGames(); }};
 // troca de jogo na Home com skin sem recriar a tela (o vídeo não reinicia)
 function paintHomeGames() {
@@ -271,7 +225,7 @@ Object.assign(ACT, {
   qpGo: () => {
     if (!QP.sel.length) return;
     ST.game = QP.sel[Math.floor(Math.random() * QP.sel.length)]; ST.variant = defVariant(game());
-    closeSheet(); startQueue(game().pfx + (100 + Math.floor(Math.random() * 60)));
+    closeSheet(); startQueue(game().pfx + (100 + Math.floor(Math.random() * 60)), {kind: 'rapida'});
   },
   goSalas: () => { closeSheet(); go('lobby', {}, {noHist: true}); }
 });
@@ -304,34 +258,93 @@ function queueRules() {
   if (g === 'buraco') return 'Você e amanda.s contra dutra77 e rafa_10. Baixe sequências, faça canastra limpa, pegue o morto e bata. Uma mão, vence quem fizer mais pontos.';
   return ST.trucoMode === '1x1' ? 'Você contra 1 jogador, 3 cartas cada. Vence quem fizer 12 pontos.' : 'Você e sua dupla contra a outra dupla. Vence quem fizer 12 pontos.';
 }
+/* Fila (Figma ✲ Matchmaking MM01/MM02 · DMM01/DMM02): "Buscando Partida Rápida" com o tempo de busca, o saldo usado e a busca (jogo e valor).
+   Na Partida Rápida com saldo real aparece "Já tem uma mesa te esperando" (Multimesa EG-151): uma mesa do mesmo jogo, valor acima ou abaixo.
+   Continuar navegando esconde a fila (a busca segue, com a pílula "Buscando" para voltar); achou: os jogadores entram e conta 3, 2, 1. */
+let QTOK = 0;
+const Q = {tick: 0, t0: 0, phase: '', hidden: false, alt: null, kind: ''};
+const MM_VALS = [.25, .5, 1, 2, 5, 10, 20, 30, 50, 100];
+const qClock = () => { const t = Math.floor((Date.now() - Q.t0) / 1000); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+function qTick() { if (Q.phase !== 'busca') return; const c = qClock(); const a = $('#qTime'), b = $('#qPillT'); if (a) a.textContent = c; if (b) b.textContent = c; }
+function qPill() { const p = $('#qPill'); if (!p) return; if (!p.dataset.ok) { p.querySelector('.mm-ic').innerHTML = ic('search'); p.dataset.ok = 1; } p.hidden = !(Q.hidden && Q.phase); if (!p.hidden) qTick(); }
+function queueStop() { clearInterval(Q.tick); Q.tick = 0; Q.phase = ''; Q.alt = null; const h = $('#qHold .veil'); if (h) h.remove(); Q.hidden = false; qPill(); }
+function queueHide() { const v = $('#sheet #veil'); if (!v || !v.querySelector('.mmq')) return; v.id = 'qVeil'; $('#qHold').appendChild(v); Q.hidden = true; qPill(); }
+function queueShow() { const v = $('#qHold .veil'); Q.hidden = false; if (v) { v.id = 'veil'; $('#sheet').innerHTML = ''; $('#sheet').appendChild(v); } qPill(); }
 async function startQueue(tableId, opts = {}) {
-  queueAbort = false; ST.room = null;
+  queueStop(); const tok = ++QTOK; queueAbort = false; ST.room = null;
+  const dead = () => queueAbort || tok !== QTOK;
   const training = tableId === 'Treino';
   ST.training = training; if (training) ST.trainSaldo = ST.saldo;
   if (!training && !ST.tourney && ST.saldo < ST.stake) { toast('Saldo insuficiente · compre fichas no + do saldo'); return; }
   const people = opts.people || queuePeople(), g = game();
-  openSheet(`${sheetHead(GAME_ICON[g.id], '<span id="qTitle">Buscando jogadores…</span>', training ? `Treino contra bots · ${matchLabel()}` : ST.tourney ? `Torneio · ${matchLabel()}` : `${matchLabel()} · ${fmt(ST.stake)} · mesa ${tableId}`, false)}
-    <button class="xbtn" data-a="queueCancel" aria-label="Cancelar" style="position:absolute;right:12px;top:20px">${svg('i-x')}</button>
-    <div class="qslots" id="qSlots" style="grid-template-columns:repeat(${Math.min(people.length, 4)},minmax(0,1fr))">${people.map((p, i) => `<div class="qslot ${i === 0 ? 'filled' : ''}" data-i="${i}">${i === 0 ? hex(p[1], p[2], 'm', 0, true, {add: false}) + `<b>${esc(p[0])}</b>` : '<span class="spin"></span>vaga'}</div>`).join('')}</div>
-    <div class="qcount" id="qCount" hidden>3</div>
-    <p class="qinfo">${opts.info || queueRules()}</p>`, {dismiss: false, cls: 'g16'});
-  for (let i = 1; i < people.length; i++) { await wait(rnd(450, 850)); if (queueAbort) return; const s = $(`#qSlots [data-i="${i}"]`); if (!s) return; s.classList.add('filled'); s.innerHTML = hex(people[i][1], people[i][2], 'm', 0, true) + `<b>${esc(people[i][0])}</b>`; }
-  if (queueAbort) return;
-  $('#qTitle').textContent = 'Partida encontrada!'; const c = $('#qCount'); c.hidden = false;
-  for (const n of [3, 2, 1]) { c.textContent = n; await wait(600); if (queueAbort) return; }
-  $('#sheet').innerHTML = '';
+  const kind = Q.kind = training ? 'treino' : ST.tourney ? 'torneio' : opts.kind || 'mesa';
+  const title = {rapida: 'Buscando Partida Rápida', mesa: 'Esperando a mesa lotar', treino: 'Preparando o treino', torneio: 'Buscando adversário'}[kind];
+  const saldo = training ? 'Treino · sem valor' : ST.tourney ? 'Torneio · inscrição paga' : FILA.hold ? 'Com bônus' : 'Com saldo real';
+  const chips = `<span class="mchip">${ic(GAME_ICON[g.id])}<b>${g.name}</b></span>${training || ST.tourney ? '' : `<span class="mchip"><b>${fmt(ST.stake)}</b></span>`}`;
+  const solo = training || ST.tourney; // treino e torneio não seguem em segundo plano
+  Q.t0 = Date.now(); Q.phase = 'busca';
+  openSheet(`<div class="mmq">
+    <span class="mm-ic">${ic('search')}</span>
+    <div class="mm-tt"><b id="qTitle">${title}</b><span class="mm-tm" id="qTime">0:00</span><small id="qSub">${saldo}</small></div>
+    <div class="mm-chips">${chips}</div>
+    <div class="mm-body" id="qBody"><p class="qinfo">${opts.info || queueRules()}</p></div>
+    <div class="mm-bts" id="qBts">${solo ? '' : btn('Continuar navegando', 'sec', 'l', 'data-a="queueHide"', 'wide')}${btn('Cancelar busca', 'danger', 'l', 'data-a="queueCancel"', 'wide')}</div>
+  </div>`, {dismiss: false, cls: 'mm'});
+  Q.tick = setInterval(qTick, 1000);
+  const fast = window.QA_FAST;
+  if (kind === 'rapida' && !FILA.hold && !opts.noAlt) setTimeout(() => { if (!dead() && Q.phase === 'busca') mmOffer(); }, fast ? 100 : 1400);
+  await wait(opts.search != null ? opts.search : fast ? 400 : kind === 'rapida' ? rnd(5000, 7000) : kind === 'mesa' ? rnd(900, 1600) : rnd(500, 900));
+  if (dead()) return;
+  // achou: volta para a frente (se estava navegando) e os jogadores entram
+  Q.phase = 'achou'; Q.alt = null; clearInterval(Q.tick); if (Q.hidden) queueShow(); qPill();
+  $('#qTitle').textContent = training ? 'Treino pronto!' : 'Partida encontrada!';
+  $('#qSub').textContent = training || ST.tourney ? matchLabel() : `${matchLabel()} · mesa ${tableId}`;
+  const tm = $('#qTime'); tm.textContent = ''; tm.classList.add('cnt');
+  const nb = $('#qBts [data-a="queueHide"]'); if (nb) nb.remove();
+  $('#qBody').innerHTML = `<div class="qslots" id="qSlots" style="grid-template-columns:repeat(${Math.min(people.length, 4)},minmax(0,1fr))">${people.map((p, i) => `<div class="qslot ${i === 0 ? 'filled' : ''}" data-i="${i}">${i === 0 ? hex(p[1], p[2], 'm', 0, true, {add: false}) + `<b>${esc(p[0])}</b>` : '<span class="spin"></span>vaga'}</div>`).join('')}</div>`;
+  for (let i = 1; i < people.length; i++) {
+    await wait(opts.filled ? 60 : rnd(300, 600)); if (dead()) return;
+    const s = $(`#qSlots [data-i="${i}"]`); if (!s) return;
+    s.classList.add('filled'); s.innerHTML = hex(people[i][1], people[i][2], 'm', 0, true) + `<b>${esc(people[i][0])}</b>`;
+  }
+  if (dead()) return;
+  $('#qBts').hidden = true;
+  for (const n of [3, 2, 1]) { tm.textContent = n; await wait(600); if (dead()) return; }
+  queueStop(); $('#sheet').innerHTML = '';
   launchGame(tableId);
 }
 // registro de motores: um jogo novo (ex.: js/sinuca.js) só precisa fazer GAME_START.sinuca = startSinuca e tirar o soon:true em GAMES
 const GAME_START = {};
 function launchGame(tableId) {
-  syncNick();
+  queueStop(); syncNick(); FILA.hold = 0; // a entrada paga com bônus (Minha fila) já foi para a mesa
   if (ST.room) salaPeople(); // partida da sala: os bots ganham os nomes de quem está na sala
   const g = ST.game;
   if (GAME_START[g]) GAME_START[g](tableId);
   else if (g === 'poker') startPoker(tableId); else if (g === 'cacheta') startPif(tableId); else if (g === 'buraco' || g === 'tranca') startBuraco(tableId); else startMatch(tableId);
 }
-ACT.queueCancel = () => { queueAbort = true; closeSheet(); if (ST.tourney) tExit(); };
+// Multimesa · "Já tem uma mesa te esperando": mesma partida, uma mesa com 1 lugar livre, valor acima (se o saldo deixa) ou abaixo
+function mmOffer() {
+  const s = ST.stake, g = game(), up = MM_VALS.find(v => v > s), dn = [...MM_VALS].reverse().find(v => v < s);
+  const val = up && ST.saldo >= up && (Math.random() < .6 || !dn) ? up : dn; if (!val) return;
+  const f = fmtLabel(), max = queuePeople().length, i0 = Math.floor(Math.random() * PEOPLE.length);
+  const t = {id: (g.id === 'truco' ? tblPfx(g, ST.variant) : g.pfx) + Math.floor(rnd(80, 130)), val, fmt: f, max, game: g.id, pts: g.pts(ST.variant),
+    players: Array.from({length: max - 1}, (_, j) => PEOPLE[(i0 + j * 3) % PEOPLE.length])};
+  Q.alt = t;
+  const d = val - s, prize = prizeOf(val, f === 'Mesa de 6' ? 3.6 : 1.8);
+  const body = $('#qBody'); if (!body) return;
+  body.innerHTML = `<div class="mm-card">
+    <div class="mm-ct"><span class="mm-sel"><i></i>Mesa encontrada</span><b>Já tem uma mesa te esperando</b></div>
+    <div class="mm-mesa">${tableCard(t)}</div>
+    <div class="mm-dados"><div><span class="v"><b>${fmt(val)}</b><em class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '+' : '−'}${fmt(Math.abs(d))}</em></span><small>Entrada</small></div><div><span class="v"><b>${fmt(prize)}</b></span><small>Prêmio</small></div><div><span class="v"><b>${t.players.length}/${max}</b></span><small>Jogadores</small></div></div>
+    ${btn(`Sentar nesta mesa · ${fmt(val)}`, 'ok', 'm', 'data-a="mmSit"', 'wide')}
+    <p class="mm-nota">Sua busca de ${fmt(s)} continua. A entrada só sai quando a partida começar.</p>
+  </div>`;
+}
+Object.assign(ACT, {
+  queueHide, queueShow,
+  mmSit: () => { const t = Q.alt; if (!t) return; ST.stake = t.val; startQueue(t.id, {kind: 'mesa', search: 300, filled: true}); }
+});
+ACT.queueCancel = () => { queueAbort = true; const hid = Q.hidden; queueStop(); filaRelease(); if (!hid) closeSheet(); if (ST.tourney) tExit(); else if (CUR === 'lobby') rerender(); };
 
 /* ======================================================================
    RESULTADO POR FAMÍLIA (DS match-result ◇ Style=Família) · igual para todos os jogos
@@ -356,13 +369,15 @@ function showResult(r) {
   const kind = r.win ? 'vit' : r.tie ? 'emp' : 'der';
   const title = r.title || (r.win ? 'Vitória' : r.tie ? 'Empate' : 'Derrota'), word = title.toUpperCase();
   const st = callStage({crew: ST.crew, g: ST.g}, 1), col = (CALL_FAM[ST.crew] || [0, crewHex(ST.crew, ST.g)])[1];
-  const conf = r.win ? `<div class="rconf">${cparts(34, k => `<i style="--x:${Math.round(crnd(0, 100))}%;--c:${[col, '#ffc841', '#fff', col][k % 4]};--dx:${Math.round(crnd(-60, 60))}px;--r:${Math.round(crnd(240, 900))}deg;--du:${crnd(2.2, 3.4).toFixed(2)}s;--dl:${(.45 + (k % 17) * .09).toFixed(2)}s"></i>`)}</div>` : '';
+  // skin Lendária no desktop largo (Figma TRI12L): o vídeo inteiro no card, fundo violeta e confete rosa, violeta e dourado
+  const K = st.lend && st.lcard && document.body.classList.contains('dk-game'), cc = K ? ['#FF4FA3', '#ffc841', '#fff', '#8E5CFF'] : [col, '#ffc841', '#fff', col];
+  const conf = r.win ? `<div class="rconf">${cparts(34, k => `<i style="--x:${Math.round(crnd(0, 100))}%;--c:${cc[k % 4]};--dx:${Math.round(crnd(-60, 60))}px;--r:${Math.round(crnd(240, 900))}deg;--du:${crnd(2.2, 3.4).toFixed(2)}s;--dl:${(.45 + (k % 17) * .09).toFixed(2)}s"></i>`)}</div>` : '';
   const money = /R\$/.test(r.value || ''), prize = r.win && !r.training;
-  $('#overlay').innerHTML = `<div class="call fam res ${kind}" id="res" style="${st.pal}" role="dialog" aria-label="${esc(title)}">
+  $('#overlay').innerHTML = `<div class="call fam res ${kind}${K ? ' lcd' : ''}" id="res" style="${st.pal}" role="dialog" aria-label="${esc(title)}">
     <div class="cveil"><i class="sw a"></i><i class="sw b"></i></div>${conf}
     <div class="rcol">
       ${r.ctx ? `<span class="pill rctx">${esc(r.ctx)}</span>` : ''}
-      ${st.html}<i class="crt"></i>
+      ${K ? st.lcard : st.html}<i class="crt"></i>
       <div class="cword">${kind === 'der' ? '' : `<span class="w">${letters(word)}</span>`}</div>
       ${r.sub ? `<p class="rsub">${r.sub}</p>` : ''}
       <div class="rval ${prize ? 'prize' : 'muted'}">${money ? `<img src="${A}icons/fichas.webp" alt="">` : ''}<b>${r.value}</b></div>
@@ -376,7 +391,7 @@ function showResult(r) {
   const live = () => $('#res') === c;
   if (kind === 'der') {
     // a cor entra e apaga: o shape afunda (ou desliga / cai, conforme a família) e DERROTA cai letra por letra
-    setTimeout(() => { if (!live()) return; c.classList.add('run'); const sh = c.querySelector('.cf-shape'); sh.classList.add('dead'); if (st.die) sh.classList.add(st.die);
+    setTimeout(() => { if (!live()) return; c.classList.add('run'); const sh = c.querySelector('.cf-shape'); if (sh) { sh.classList.add('dead'); if (st.die) sh.classList.add(st.die); }
       const wd = c.querySelector('.cword'); wd.innerHTML = `<span class="w">${letters(word)}</span>`; wd.style.setProperty('--d0', '0s'); resFit(c); }, 700);
   } else {
     callShake(c, word, .6);

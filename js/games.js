@@ -35,12 +35,26 @@ function cardHTML(c, size, down) {
   if (!c || down) return `<div class="card back ${size} ${ST.deck === 'estrela' ? '' : 'dk-' + ST.deck}"><img class="logo" src="${A}ui/logo-mark.svg" alt=""></div>`;
   return `<div class="card ${size} ${RED(c.s) ? 'red' : 'black'}"><span class="rk">${c.r}</span><span class="sm"><svg><use href="#s-${c.s}"/></svg></span><span class="bg"><svg><use href="#s-${c.s}"/></svg></span></div>`;
 }
+// desktop (Figma GPI01 · Partida): a mesa é a arte horizontal 16:9 (assets/mesa/desk-*.webp); as mesas sem versão larga usam a base do jogo
+const DESK_MESAS = ['azul', 'roxa', 'verde', 'vermelha', 'bar', 'laje', 'live', 'portaria', 'professor', 'reis', 'assalto',
+  'truco-azul', 'truco-vermelha', 'truco-bar', 'truco-laje', 'truco-live', 'truco-portaria', 'truco-professor', 'truco-reis', 'truco-assalto'];
+function deskMesa(m) {
+  const url = m.dataset.src || (m.dataset.src = m.style.backgroundImage || '');
+  const k = (url.match(/mesa\/([a-z-]+)\.webp/) || [])[1];
+  if (!k || !(typeof DK !== 'undefined' && DK.on)) { if (m.style.backgroundImage !== url) m.style.backgroundImage = url; return; }
+  const d = DESK_MESAS.includes(k) ? k : /^truco-/.test(k) ? 'truco-azul' : 'azul';
+  m.style.backgroundImage = url.replace(/mesa\/[a-z-]+\.webp/, `mesa/desk-${d}.webp`);
+}
 function fitBoard() {
   const j = $('#jogo'), b = $('#board'); if (!j || !b || !j.clientHeight) return;
   const s = Math.min(j.clientWidth / 375, j.clientHeight / 649);
   const top = Math.max(0, (j.clientHeight - 649 * s) / 2);
   b.style.transform = `translateX(-50%) scale(${s})`;
   b.style.top = top + 'px';
+  // mesa larga: os lugares das laterais se afastam do centro (--sp, em px do palco) para ficar na borda da mesa, como no Figma (TRI03)
+  const wide = typeof DK !== 'undefined' && DK.on;
+  b.style.setProperty('--sp', wide ? Math.round(Math.max(0, Math.min(200, (j.clientWidth / s - 375) / 2 - 24))) + 'px' : '0px');
+  b.querySelectorAll('.mesa').forEach(deskMesa);
   // a arte da mesa cobre toda a área do jogo; o palco interativo fica centralizado
   const offX = (j.clientWidth - 375 * s) / 2 / s, offY = top / s;
   b.querySelectorAll('.mesa').forEach(m => Object.assign(m.style, {inset: 'auto', left: -offX + 'px', top: -offY + 'px', width: 375 + 2 * offX + 'px', height: j.clientHeight / s + 'px'}));
@@ -315,8 +329,8 @@ function seatHTML(p) {
 function renderSeats() {
   $('#seats').innerHTML = [0, 1, 2, 3].filter(p => G.players[p]).map(seatHTML).join('');
   // fans of backs
-  const fan = (p) => { const n = G.hands[p].length, s = SEATS[p]; let out = ''; for (let k = 0; k < n; k++) { let x, y, r; if (p === 2) { x = s.x + 74 + k * 12; y = s.y + 8; r = 8 + k * 10; } else { x = s.x + 22 + (k - 1) * 12; y = s.y + 92; r = (k - 1) * 16; } out += `<div style="position:absolute;left:${x}px;top:${y}px;transform:rotate(${r}deg)">${cardHTML(null, 'XS', true)}</div>`; } return out; };
-  $('#fans').innerHTML = [1, 2, 3].filter(p => G.players[p]).map(fan).join('');
+  const fan = (p) => { const n = G.hands[p].length, s = SEATS[p]; let out = ''; for (let k = 0; k < n; k++) { let x, y, r; if (p === 2) { x = s.x + 74 + k * 12; y = s.y + 8; r = 8 + k * 10; } else { x = s.x + 22 + (k - 1) * 12; y = s.y + 100; r = (k - 1) * 12; } out += `<div style="position:absolute;left:${x}px;top:${y}px;transform:rotate(${r}deg);--k:${p === 2 ? k : k - 1}">${cardHTML(null, 'XS', true)}</div>`; } return out; };
+  $('#fans').innerHTML = [1, 2, 3].filter(p => G.players[p]).map(p => `<div class="fan" data-p="${p}">${fan(p)}</div>`).join('');
   if (G.turn != null && !G.over) markTurn(G.turn);
 }
 function markTurn(p) {
@@ -331,7 +345,7 @@ function renderHand() {
   if (!G) return;
   const h = G.hands[0], pos = HAND_POS(h.length);
   const my = G.turn === 0 && !G.pending && !G.over;
-  $('#handLayer').innerHTML = h.map((c, i) => { const [x, y, r] = pos[i]; const down = !!G.flip[i]; return `<button class="handcard ${my ? '' : 'disabled'}" data-i="${i}" style="left:${x}px;top:${y - (down ? 14 : 0)}px;transform:rotate(${r}deg)" aria-label="${down ? 'carta virada' : c.r + ' de ' + ({P: 'paus', C: 'copas', E: 'espadas', O: 'ouros'})[c.s]}">${cardHTML(c, 'L', down)}</button>`; }).join('');
+  $('#handLayer').innerHTML = h.map((c, i) => { const [x, y, r] = pos[i]; const down = !!G.flip[i]; return `<button class="handcard ${my ? '' : 'disabled'}" data-i="${i}" style="left:${x}px;top:${y - (down ? 14 : 0)}px;transform:rotate(${r}deg);translate:calc(var(--sp) * ${((i - (h.length - 1) / 2) * .7).toFixed(2)}) 0" aria-label="${down ? 'carta virada' : c.r + ' de ' + ({P: 'paus', C: 'copas', E: 'espadas', O: 'ouros'})[c.s]}">${cardHTML(c, 'L', down)}</button>`; }).join('');
   bindHand();
 }
 function updateActs() {
@@ -340,7 +354,7 @@ function updateActs() {
   const tb = $('#trucoBtn'), rb = $('#runBtn');
   tb.disabled = !(my && canRaise(0)); tb.textContent = G.vi < 4 ? WORD_TXT[G.vi + 1].charAt(0) + WORD_TXT[G.vi + 1].slice(1).toLowerCase() + '!' : 'Doze!';
   rb.disabled = !my;
-  $('#hintTxt').textContent = my ? (G.round === 0 ? 'Sua vez · toque na carta para jogar' : 'Toque para jogar · segure para virar') : (G.pending ? 'Aguardando resposta…' : `Vez de ${G.players[G.turn] ? G.players[G.turn].name : ''}`);
+  $('#hintTxt').textContent = my ? (G.round === 0 ? 'Sua vez · toque na carta para jogar' : Object.values(G.flip || {}).some(Boolean) ? 'Carta virada · toque para jogar encoberta' : 'Toque para jogar · segure para virar') : (G.pending ? 'Aguardando resposta…' : `Vez de ${G.players[G.turn] ? G.players[G.turn].name : ''}`);
   if (G.over) $('#hintTxt').textContent = 'Fim da mão';
   renderHandState();
 }
@@ -349,7 +363,7 @@ function bindHand() {
   document.querySelectorAll('.handcard').forEach(b => {
     let t, long = false;
     const i = +b.dataset.i;
-    b.onpointerdown = () => { long = false; t = setTimeout(() => { long = true; if (!G || G.turn !== 0 || G.pending) return; if (G.round === 0) { gtoast('Encoberta só a partir da 2ª rodada'); return; } G.flip[i] = !G.flip[i]; if (navigator.vibrate) navigator.vibrate(15); renderHand(); }, 450); };
+    b.onpointerdown = () => { long = false; t = setTimeout(() => { long = true; if (!G || G.turn !== 0 || G.pending) return; if (G.round === 0) { gtoast('Encoberta só a partir da 2ª rodada'); return; } G.flip[i] = !G.flip[i]; if (navigator.vibrate) navigator.vibrate(15); renderHand(); updateActs(); }, 450); };
     b.onpointerup = b.onpointerleave = () => clearTimeout(t);
     b.oncontextmenu = e => e.preventDefault();
     b.onclick = () => { if (long) return; if (!G || G.turn !== 0 || G.pending || G.over) { if (G && !G.over) gtoast(G.pending ? 'Responda o truco primeiro' : (G.players[G.turn] ? `Espere sua vez · vez de ${G.players[G.turn].name}` : 'Espere sua vez')); return; } playCard(0, i, !!G.flip[i]); G.flip = {}; };
@@ -358,7 +372,7 @@ function bindHand() {
 async function animatePlay(p, card, i) {
   const layer = $('#playedLayer'), sl = SLOT[p];
   let sx, sy, sr;
-  if (p === 0) { const pos = HAND_POS(G.hands[0].length + 1)[i] || [156, 498, 0]; sx = pos[0] + 12; sy = pos[1] + 16; sr = pos[2]; }
+  if (p === 0) { const n = G.hands[0].length + 1, pos = HAND_POS(n)[i] || [156, 498, 0], sp = parseFloat(getComputedStyle($('#board')).getPropertyValue('--sp')) || 0; sx = pos[0] + 12 + Math.round(sp * (i - (n - 1) / 2) * .7); sy = pos[1] + 16; sr = pos[2]; }
   else { const s = SEATS[p]; sx = s.x + 16; sy = s.y + 16; sr = sl.r; }
   const el = document.createElement('div');
   el.className = 'played'; el.dataset.p = p;
@@ -374,19 +388,24 @@ async function animatePlay(p, card, i) {
 /* ---------- ENERGIA DA CARTA (página Skins · 6 · Energia da carta) ---------- */
 // quem joga com skin de família: quando a carta bate na mesa, 1 s de energia na cor da família (clarão no formato da carta, onda e partículas do tema)
 // cada família é um SVG animado leve em js/energia/<família>.js, carregado só quando ela está na mesa (funciona também abrindo o zip direto do computador)
-const ENERGIA_FAM = ['bar', 'laje', 'live', 'portaria', 'feira', 'navalha', 'varzea', 'oficina', 'posto', 'fliper', 'grau', 'palpite', 'mestres', 'assalto', 'professor'];
+const ENERGIA_FAM = ['bar', 'laje', 'live', 'portaria', 'feira', 'navalha', 'varzea', 'oficina', 'posto', 'fliper', 'grau', 'palpite', 'mestres', 'assalto', 'professor', 'natal'];
+// Temporada de Natal (Pack Natal · 7 · Energia da carta · Natal): de 1/dez a 6/jan, as famílias do pacote de Natal tocam a energia de Natal no lugar da sua (?natal=1 liga e ?natal=0 desliga, para testar)
+const NATAL_FAM = ['bar', 'laje', 'live', 'navalha', 'assalto', 'reis', 'mestres'];
+const NATAL_ON = (() => { const q = new URLSearchParams(location.search).get('natal'); if (q != null) return q !== '0'; const d = new Date(); return d >= new Date(d.getFullYear(), 11, 1) || d < new Date(d.getFullYear(), 0, 7); })();
+const energiaKey = c => NATAL_ON && NATAL_FAM.includes(c) ? 'natal' : c;
 const ENERGIA_V = (((document.querySelector('script[src*="js/games.js"]') || {}).src || '').split('?')[1] || '');
 const energiaReq = {};
 function energiaLoad(crew) {
-  if (!ENERGIA_FAM.includes(crew)) return Promise.resolve(false);
-  return energiaReq[crew] = energiaReq[crew] || new Promise(res => { const s = document.createElement('script'); s.src = `js/energia/${crew}.js${ENERGIA_V ? '?' + ENERGIA_V : ''}`; s.onload = () => res(true); s.onerror = () => { delete energiaReq[crew]; res(false); }; document.head.appendChild(s); });
+  const k = energiaKey(crew);
+  if (!ENERGIA_FAM.includes(k)) return Promise.resolve(false);
+  return energiaReq[k] = energiaReq[k] || new Promise(res => { const s = document.createElement('script'); s.src = `js/energia/${k}.js${ENERGIA_V ? '?' + ENERGIA_V : ''}`; s.onload = () => res(true); s.onerror = () => { delete energiaReq[k]; res(false); }; document.head.appendChild(s); });
 }
 // já deixa carregada a energia das famílias que estão na mesa
 function energiaPrep(players) { for (const p of players || []) if (p) energiaLoad(p.crew); }
 async function cardEnergy(pl, el) {
-  if (!pl || !el || !ENERGIA_FAM.includes(pl.crew) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!pl || !el || !ENERGIA_FAM.includes(energiaKey(pl.crew)) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if (!(await energiaLoad(pl.crew))) return;
-  const svg = (window.ENERGIA || {})[pl.crew], b = $('#board');
+  const svg = (window.ENERGIA || {})[energiaKey(pl.crew)], b = $('#board');
   if (!svg || !b || !document.body.contains(el)) return;
   // centro e tamanho da carta nas coordenadas da mesa (no desktop o celular inteiro é escalado); no SVG a carta tem 68 px de largura
   const card = el.querySelector('.card') || el, br = b.getBoundingClientRect(), k = br.width / b.offsetWidth || 1, r = card.getBoundingClientRect();
@@ -403,21 +422,22 @@ function gtoast(msg) { const g = $('#gtoast'); if (!g) return; $('#gtoastTxt').t
 
 /* ---------- balão de fala no avatar (DS speech-bubble / chat-bubble) ---------- */
 // centro do avatar de um assento nas coordenadas do #app (no desktop o celular inteiro é escalado)
-function seatAnchor(p) {
-  const s = $(`#seat${p} .avbox`), app = $('#app');
+function seatAnchor(p, ref) {
+  const s = $(`#seat${p} .avbox`), app = ref || $('#app');
   if (!s || !app) return {x: 188, y: 400, side: 'b'};
   const a = app.getBoundingClientRect(), r = s.getBoundingClientRect(), k = a.width / app.offsetWidth || 1;
   const x = (r.left + r.width / 2 - a.left) / k, y = (r.top + r.height / 2 - a.top) / k;
-  return {x, y, side: x > 250 ? 'r' : x < 125 ? 'l' : y < 330 ? 't' : 'b'};
+  const W = app.offsetWidth, H = app.offsetHeight;
+  return {x, y, side: x > W * 2 / 3 ? 'r' : x < W / 3 ? 'l' : y < H * .41 ? 't' : 'b'};
 }
 // encosta o balão no avatar: à esquerda dele (ponta para a direita), à direita (ponta para a esquerda) ou em cima (ponta para baixo)
 function placeBubble(b, at) {
-  const w = b.offsetWidth, h = b.offsetHeight;
+  const w = b.offsetWidth, h = b.offsetHeight, bw = b.offsetParent ? b.offsetParent.clientWidth : ($('#app') ? $('#app').offsetWidth : 375);
   let x, y;
   if (at.side === 'r') { x = at.x - 36 - w; y = at.y - h / 2; b.classList.add('tr'); }
   else if (at.side === 'b') { x = at.x - w / 2; y = at.y - 42 - h; b.classList.add('tb'); }
   else { x = at.x + 40; y = at.y - h / 2; b.classList.add('tl'); }
-  b.style.left = Math.round(Math.max(8, Math.min(367 - w, x))) + 'px';
+  b.style.left = Math.round(Math.max(8, Math.min(bw - 8 - w, x))) + 'px';
   b.style.top = Math.round(Math.max(8, y)) + 'px';
 }
 // nas marcas traduzidas (Liquid) a palavra é traduzida antes de virar letras soltas
@@ -505,8 +525,10 @@ function callStage(pl, lvl) {
   const d = callDeco(k, col);
   // skin Lendária (DS truco-call ◇ Style=Lendária): o vídeo 9:16 do personagem ocupa a tela toda, com escurecido por aumento, degradê e brilho rosa → violeta por cima
   const sf = callSfx(pl), lend = sf === '_lendaria' ? `<div class="lv"><video src="${A}video/full/${pl.crew}_${pl.g}${sf}.mp4" autoplay muted loop playsinline preload="auto" poster="${A}video/full/${pl.crew}_${pl.g}${sf}.webp"></video></div><i class="ldk"></i><i class="lgrad"></i><i class="lglow"></i>` : '';
+  // desktop largo (Figma TRI04L · TRI12L): o mesmo vídeo 9:16 inteiro dentro de um card de cantos chanfrados, com o selo Lendária no topo
+  const lcard = sf === '_lendaria' ? `<div class="lcard"><div class="lcard-v"><video src="${A}video/full/${pl.crew}_${pl.g}${sf}.mp4" autoplay muted loop playsinline preload="auto" poster="${A}video/full/${pl.crew}_${pl.g}${sf}.webp"></video></div><span class="tag cls lendaria ltag">Lendária</span></div>` : '';
   const plates = k === 'feira' ? '<div class="cf-rot"><div class="cf-plate"></div><div class="cf-plate2"></div></div>' : '<div class="cf-plate"></div><div class="cf-plate2"></div>';
-  return {pal, die: f ? f[2] : '', lend, html: `<div class="cf-shape cf-${k}" id="cfShape">${d.before || ''}<div class="cf-fxb">${d.fxb || ''}</div><div class="cf-body in">${plates}<div class="cf-win">${media}</div>${d.body || ''}</div>${d.after || ''}<div class="cf-fxf">${d.fxf || ''}</div></div>`};
+  return {pal, die: f ? f[2] : '', lend, lcard, html: `<div class="cf-shape cf-${k}" id="cfShape">${d.before || ''}<div class="cf-fxb">${d.fxb || ''}</div><div class="cf-body in">${plates}<div class="cf-win">${media}</div>${d.body || ''}</div>${d.after || ''}<div class="cf-fxf">${d.fxf || ''}</div></div>`};
 }
 // a palavra cabe na largura da tela (ACEITARAM! diminui) e o shape encolhe em telas baixas
 function callFit(c) {
@@ -517,9 +539,9 @@ function callFit(c) {
   if (sw > max) { const fs = Math.floor(72 * max / sw); w.style.setProperty('--fs', fs + 'px'); w.style.setProperty('--st', Math.max(6, Math.round(fs / 8)) + 'px'); }
 }
 function callShell(st, lvl, cls, who, word, vale, valePos, tail) {
-  const L = st.lend;
-  $('#overlay').innerHTML = `<div class="call fam${L ? ' lend' : ''} lvl${lvl}${cls}" id="call" style="${st.pal}"><div class="cveil">${L || ''}<i class="sw a"></i><i class="sw b"></i></div>
-    <div class="ccol">${L ? '<span class="tag cls lendaria ltag">Lendária</span>' : st.html}<i class="crt"></i><span class="pill cwho">${esc(who)}</span><div class="cword">${word ? `<span class="w">${letters(word)}</span>` : ''}</div><span class="pill cvale${valePos ? ' pos' : ''}">${esc(vale)}</span></div>${tail || ''}</div>`;
+  const L = st.lend, K = L && st.lcard && document.body.classList.contains('dk-game');
+  $('#overlay').innerHTML = `<div class="call fam${L ? ' lend' : ''}${K ? ' lcd' : ''} lvl${lvl}${cls}" id="call" style="${st.pal}"><div class="cveil">${L || ''}<i class="sw a"></i><i class="sw b"></i></div>
+    <div class="ccol">${L ? (K ? st.lcard : '<span class="tag cls lendaria ltag">Lendária</span>') : st.html}<i class="crt"></i><span class="pill cwho">${esc(who)}</span><div class="cword">${word ? `<span class="w">${letters(word)}</span>` : ''}</div><span class="pill cvale${valePos ? ' pos' : ''}">${esc(vale)}</span></div>${tail || ''}</div>`;
   const c = $('#call'); callFit(c); return c;
 }
 function callShake(c, word, d0) { setTimeout(() => { const w = c.querySelector('.cword .w'); if (w && document.body.contains(w)) w.classList.add('shake'); }, (d0 + word.length * .05 + .3) * 1000); }
@@ -1490,6 +1512,13 @@ const activeGame = () => PK ? {id: 'poker', label: `Poker · ${PK.six ? 'mesa de
   : BU ? {id: isTr() ? 'tranca' : 'buraco', label: `${isTr() ? 'Tranca' : 'Buraco ' + BU.variant} · 2x2`, t: BU.tableId, players: BU.players.map(p => [p.name, p.crew, p.g]), seats: BU.players.map((_, i) => i), partner: 2}
   : G ? {id: 'truco', label: `Truco ${G.variant} · ${G.one ? '1x1' : '2x2'}`, t: G.tableId, players: G.players.filter(Boolean).map(p => [p.name, p.crew, p.g]), seats: [0, 1, 2, 3].filter(p => G.players[p]), partner: G.one ? null : 2} : null;
 const GAME_CHAT = [];
+// voz ligada (Figma M06 · GPI06): pílula fixa embaixo do placar com quem está falando e quantos estão na voz
+function vozPaint() {
+  const bar = $('#vozBar'), a = activeGame(); if (!bar) return;
+  bar.hidden = !(ST.mic && a); if (bar.hidden) return;
+  const who = (a.players.slice(1).slice(-1)[0] || [OPP.n])[0];
+  $('#vozTxt').textContent = `${who} falando · ${a.players.length} na voz`;
+}
 function gameChatSheet() {
   const a = activeGame(); if (!a) return;
   if (!GAME_CHAT.length) a.players.slice(1).forEach((p, k) => GAME_CHAT.push({who: p[0], c: p[1], g: p[2], t: ['boa sorte!', 'segura essa 😤', 'vixe, tá blefando', 'bora!'][k % 4]}));
@@ -1522,24 +1551,54 @@ function chatBubble(seat, text, name, box) {
   const old = box.querySelector(`.cbub[data-seat="${seat}"]`); if (old) old.remove();
   const el = document.createElement('div'); el.className = 'cbub'; el.dataset.seat = seat;
   el.innerHTML = `${name ? `<em>${esc(name)}</em>` : ''}<span>${esc(text)}</span>`;
-  box.appendChild(el); placeBubble(el, seatAnchor(seat));
+  box.appendChild(el); placeBubble(el, seatAnchor(seat, box));
   setTimeout(() => el.classList.add('out'), 3000); setTimeout(() => el.remove(), 3400);
 }
+// Mesa da partida (Figma M05 · GPI05 · sheet mesa): Modo · Entrada · Prêmio · Pontos, quem está na mesa com os pontos de cada um, Convidar no chat e Sair da mesa
 function tableSheet() {
   const a = activeGame(); if (!a) return;
-  openSheet(`${sheetHead(GAME_ICON[a.id], `Mesa ${a.t}`, `${a.label} · ${ST.tourney ? 'torneio · ' + ST.tourney.name : 'jogando agora'}`, true, 'ok')}
-    <div class="room-info"><div class="cell"><small>Entrada</small><b>${ST.training ? 'Treino' : ST.tourney ? 'Torneio' : fmt(ST.stake)}</b></div><div class="cell"><small>Prêmio</small><b>${ST.training ? '—' : ST.tourney ? fmt(ST.tourney.prize) : fmt(prizeOf(ST.stake, PK && PK.six ? 3.6 : 1.8))}</b></div><div class="cell"><small>Jogadores</small><b>${a.players.length}</b></div></div>
+  const modo = G ? G.variant : PF ? (PF.rules === 'cacheta' ? 'Cacheta' : 'Pif-Paf') : BU ? (BU.rules === 'tranca' ? 'Tranca' : BU.variant) : PK ? (PK.six ? 'Mesa de 6' : '1x1') : ST.variant;
+  const alvo = G ? ['Pontos', '12'] : PF ? ['Vence', PF.rules === 'cacheta' ? '5 vidas' : '2 batidas'] : BU ? ['Pontos', '3.000'] : ['Formato', 'Sit & Go'];
+  const sub = `${ST.training ? 'Treino · ' : ''}Em jogo${G ? ` · rodada ${Math.min(3, (G.round || 0) + 1)}` : ''}${ST.tourney ? ' · torneio ' + ST.tourney.name : ''}`;
+  const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  const pts = k => {
+    if (G) { const t = G.one ? (k ? 1 : 0) : a.seats[k] % 2; return [pl(G.score[t], 'ponto'), t === 0]; }
+    if (PF) return [PF.rules === 'cacheta' ? pl(PF.lives[k], 'vida') : pl(PF.score[k], 'batida'), !k];
+    if (PK) { const p = PK.players[k]; return [p.out ? 'Saiu' : `${fmtc(p.stack)} fichas`, !k]; }
+    return ['Na mesa', !k];
+  };
+  const cell = (l, v) => `<div class="cell"><small>${l}</small><b>${v}</b></div>`;
+  // treino (Figma T19 · TRI19): Treino · contra bots, Modo e Jogadores, os bots marcados e Desistir do treino
+  if (ST.training) {
+    openSheet(`${sheetHead(GAME_ICON[a.id], 'Treino', `${a.label} · contra bots`)}
+    <div class="room-info">${cell('Modo', G ? (G.one ? '1x1' : '2x2') : modo)}${cell('Jogadores', a.players.length)}</div>
     <div class="room-h"><span>Jogadores</span><span>${a.players.length}/${a.players.length}</span></div>
-    <div class="room-list">${a.players.map((p, k) => `<button class="pr" style="width:100%;text-align:left" data-a="${k ? 'playerCard:' + esc(p[0]) : 'noop'}">${hex(p[1], p[2], 's', 0, false)}<b>${k ? esc(p[0]) : 'Você'}</b><small class="ok">Na mesa</small></button>`).join('')}</div>
+    <div class="room-list">${a.players.map((p, k) => `<button class="pr" style="width:100%;text-align:left" data-a="${k ? 'playerCard:' + esc(p[0]) : 'noop'}">${hex(p[1], p[2], 's', 0, false)}<b>${k ? esc(p[0]) : 'Você'}</b><small class="ok">${k ? 'Bot' : 'Na mesa'}</small></button>`).join('')}</div>
+    <button class="leave-btn" data-a="leaveAsk">Desistir do treino</button>`, {cls: 'g16'});
+    return;
+  }
+  openSheet(`${sheetHead(GAME_ICON[a.id], `Mesa ${a.t}`, sub, true, 'live')}
+    <div class="room-info">${cell('Modo', modo)}${cell('Entrada', ST.training ? 'Treino' : ST.tourney ? 'Torneio' : fmt(ST.stake))}${cell('Prêmio', ST.training ? '—' : ST.tourney ? fmt(ST.tourney.prize) : fmt(prizeOf(ST.stake, PK && PK.six ? 3.6 : 1.8)))}${cell(alvo[0], alvo[1])}</div>
+    <div class="room-h"><span>Jogadores</span><span>${a.players.length}/${a.players.length}</span></div>
+    <div class="room-list">${a.players.map((p, k) => { const [t, us] = pts(k); return `<button class="pr" style="width:100%;text-align:left" data-a="${k ? 'playerCard:' + esc(p[0]) : 'noop'}">${hex(p[1], p[2], 's', 0, false)}<b>${k ? esc(p[0]) : 'Você'}</b><small class="${us ? 'us' : ''}">${t}</small></button>`; }).join('')}</div>
+    ${btn('Convidar no chat', 'pri', 'l', 'data-a="tableInvite"', 'wide')}
     <button class="leave-btn" data-a="leaveAsk">Sair da mesa</button>`, {cls: 'g16'});
 }
+// Convidar no chat: a mesa vai como cartão no chat do jogo (o mesmo cartão "Mesa · Entrar" do chat)
+ACT.tableInvite = () => {
+  const a = activeGame(); if (!a) return;
+  const g = gameById(a.id) || gameById(a.id === 'tranca' ? 'buraco' : ST.game) || gameById('truco');
+  feedOf(g.id).push({me: true, who: ST.nick, t: 'vem pra minha mesa!', table: {id: a.t, game: g.id, v: ST.stake, seats: a.players.length}});
+  closeSheet(); if (DK.on && DK.chat) paintChat();
+  setTimeout(() => gtoast(`Convite enviado no Chat ${doG(g)} ${g.name}`), 200);
+};
 $('#mnav').addEventListener('click', e => {
   const b = e.target.closest('[data-g]'); if (!b) return;
   const k = b.dataset.g;
   if (k === 'voltar') leaveSheet();
   else if (k === 'chat') { if (!(DK.on && DK.chat && dkFocusChat())) gameChatSheet(); }
   else if (k === 'mesa') tableSheet();
-  else if (k === 'voz') { ST.mic = !ST.mic; $('#micIco').src = I(ST.mic ? 'microphone' : 'microphone-off'); b.querySelector('span').textContent = ST.mic ? 'Voz ligada' : 'Voz'; gtoast(ST.mic ? `${(activeGame() || {players: [[OPP.n]]}).players.slice(-1)[0][0]} falando · ${(activeGame() || {players: []}).players.length} na voz` : 'Voz desligada'); }
+  else if (k === 'voz') { ST.mic = !ST.mic; $('#micIco').src = I(ST.mic ? 'microphone' : 'microphone-off'); b.querySelector('span').textContent = ST.mic ? 'Voz ligada' : 'Voz'; vozPaint(); if (!ST.mic) gtoast('Voz desligada'); }
   else if (k === 'ajustes') personalizar();
 });
 ACT.leaveAsk = () => { closeSheet(); setTimeout(leaveSheet, 200); };
@@ -1591,7 +1650,7 @@ function personalizar() {
     if (b.dataset.mesa) {
       ST.mesaPicked = true;
       if (G && G.variant === 'Paulista') ST.mesaPaulista = b.dataset.mesa; else { ST.mesaChoice = b.dataset.mesa; if (!G) ST.mesaPaulista = b.dataset.mesa; }
-      const m = $('#mesaBg'); if (m) m.style.backgroundImage = `url(${currentMesaImg()})`;
+      const m = $('#mesaBg'); if (m) { m.style.backgroundImage = `url(${currentMesaImg()})`; delete m.dataset.src; deskMesa(m); }
       const sq = $('#seq'); if (sq) sq.classList.toggle('dark', mesaKey() === 'bar');
       toast(`Mesa ${b.querySelector('.lb').textContent} aplicada`);
     }

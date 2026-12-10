@@ -13,13 +13,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="css/tokens.css?v=liquid-11301703">
-<link rel="stylesheet" href="css/ui.css?v=liquid-11301703">
-<link rel="stylesheet" href="css/screens.css?v=liquid-11301703">
-<link rel="stylesheet" href="css/game.css?v=liquid-11301703">
-<link rel="stylesheet" href="css/desk.css?v=liquid-11301703-t1210b">
-<link rel="stylesheet" href="css/missoes.css?v=liquid-11301703">
-<script src="js/i18n-en.js?v=liquid-11301703"></script><script src="js/i18n.js?v=liquid-11301703"></script>
+<link rel="stylesheet" href="css/tokens.css?v=liquid-12101743">
+<link rel="stylesheet" href="css/ui.css?v=liquid-12101743">
+<link rel="stylesheet" href="css/screens.css?v=liquid-12101743">
+<link rel="stylesheet" href="css/game.css?v=liquid-12101743">
+<link rel="stylesheet" href="css/desk.css?v=liquid-12101743">
+<link rel="stylesheet" href="css/missoes.css?v=liquid-12101743">
+<script src="js/i18n-en.js?v=liquid-12101743"></script><script src="js/i18n.js?v=liquid-12101743"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -62,6 +62,7 @@
     <!-- tela de jogo: os motores (js/games.js) desenham dentro dela -->
     <section class="scr game-scr" id="scr-game" hidden>
       <header class="hud" id="hud"></header>
+      <div class="vozbar" id="vozBar" hidden><span class="vpill"><i></i><img src="assets/icons/sound.webp" alt=""><span id="vozTxt"></span></span></div>
       <div class="jogo" id="jogo"><div class="board" id="board"></div></div>
       <nav class="mnav" id="mnav">
         <button data-g="voltar"><span class="back"><svg><use href="#i-chev-l-light"/></svg></span><span>Voltar</span></button>
@@ -74,21 +75,24 @@
 
     <div class="toast" id="toast"><span class="hint-pill" id="toastTxt"></span></div>
     <div id="sheet"></div>
+    <div id="qHold" hidden></div>
+    <button class="qpill" id="qPill" data-a="queueShow" hidden><span class="mm-ic s"></span><span>Buscando · <b id="qPillT">0:00</b></span><em>Voltar</em></button>
     <div id="overlay"></div>
   </div>
 </div></div>
 
-<script src="js/core.js?v=liquid-11301703"></script>
-<script src="js/ui.js?v=liquid-11301703"></script>
-<script src="js/screens.js?v=liquid-11301703"></script>
-<script src="js/loja.js?v=liquid-11301703"></script>
-<script src="js/social.js?v=liquid-11301703"></script>
-<script src="js/torneios.js?v=liquid-11301703"></script>
-<script src="js/sala.js?v=liquid-11301703"></script>
-<script src="js/missoes.js?v=liquid-11301703"></script>
-<script src="js/games.js?v=liquid-11301703"></script>
-<script src="js/sinuca.js?v=liquid-11301703"></script>
-<script src="js/desk.js?v=liquid-11301703"></script>
-<script src="js/boot.js?v=liquid-11301703"></script>
+<script src="js/core.js?v=liquid-12101743"></script>
+<script src="js/ui.js?v=liquid-12101743"></script>
+<script src="js/screens.js?v=liquid-12101743"></script>
+<script src="js/loja.js?v=liquid-12101743"></script>
+<script src="js/social.js?v=liquid-12101743"></script>
+<script src="js/torneios.js?v=liquid-12101743"></script>
+<script src="js/sala.js?v=liquid-12101743"></script>
+<script src="js/salas.js?v=liquid-12101743"></script>
+<script src="js/missoes.js?v=liquid-12101743"></script>
+<script src="js/games.js?v=liquid-12101743"></script>
+<script src="js/sinuca.js?v=liquid-12101743"></script>
+<script src="js/desk.js?v=liquid-12101743"></script>
+<script src="js/boot.js?v=liquid-12101743"></script>
 </body>
 </html>

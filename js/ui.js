@@ -71,7 +71,7 @@ function stakePill(s, size, on, attr = '', opts = {}) {
 function tableCard(t) {
   const pool = t.game === 'sinuca';
   const seats = t.players.map(p => `<span style="--cc:${crewColor(p[1], p[2])}"><img src="${photo(p[1], p[2])}" alt=""></span>`).join('');
-  return `<div role="button" tabindex="0" class="tgl ${pool ? 'pool' : ''} ${t.locked ? 'locked' : ''}" data-table="${t.id}">
+  return `<div role="button" tabindex="0" class="tgl ${pool ? 'pool' : ''} ${t.cmp ? 'cmp' : ''} ${t.locked ? 'locked' : ''}" data-table="${t.id}">
     <span class="felt">${pool ? '<i class="pk" style="left:4px;top:4px"></i><i class="pk" style="left:calc(50% - 5px);top:2px"></i><i class="pk" style="right:4px;top:4px"></i><i class="pk" style="left:4px;bottom:4px"></i><i class="pk" style="left:calc(50% - 5px);bottom:2px"></i><i class="pk" style="right:4px;bottom:4px"></i>' : ''}
       <span class="vals"><b>${fmt(t.val)}</b><small>${t.pts}</small><span class="seats"><span class="pl">${seats}</span><em>${t.players.length}/${t.max}</em></span></span></span>
     <span class="tab">${t.id} · ${t.fmt}</span>${ic(GAME_ICON[t.game], 'deck')}</div>`;
