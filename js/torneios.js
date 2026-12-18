@@ -56,13 +56,13 @@ const T_TINT = {truco: 'var(--game-truco-tint)', cacheta: 'var(--game-cacheta-ti
 const tTint = t => t.game === 'truco' && t.variant === 'Paulista' ? 'var(--game-paulista-tint)' : T_TINT[t.game];
 
 /* ---------- tournament-card-estrela-games · estilo da mesa (borda + pano, aba do prêmio no meio) ---------- */
-function tCard(t) {
+function tCard(t, sel) {
   const s = tState(t), live = s === 'Ao vivo', end = s === 'Encerrado';
   const st = s === 'Inscrito' ? tag('Inscrito', 'success') : live ? tag('<i></i>Ao vivo', 'live') : end ? tag('Encerrado', 'neutral') : '';
   const cta = end ? btn('Resultado', 'sec', 's', `data-a="tInfo:${t.id}:ranking"`)
     : s === 'Inscrito' ? btn('Cancelar', 'sec', 's', `data-a="tCancelAsk:${t.id}"`)
     : live && t.joined ? btn('Jogar', 'pri', 's', `data-a="tPlay:${t.id}"`) : btn('Inscrever', 'pri', 's', `data-a="tJoin:${t.id}"`);
-  return `<div role="button" tabindex="0" class="tcard ${end ? 'end' : ''}" data-tor="${t.id}">
+  return `<div role="button" tabindex="0" class="tcard ${end ? 'end' : ''}${sel ? ' sel' : ''}" data-tor="${t.id}">
     <span class="felt"><span class="jg">${ic(GAME_ICON[t.game])}<small>${ic('friends')}${t.players}</small></span>
       <span class="info"><b>${esc(t.name)}</b><small>${tLine(t)}</small><span class="tm">${ic('timer')}<span>${live ? 'Termina em' : end ? 'Terminou' : 'Começa em'}</span><b class="${live ? 'live' : ''}" data-tt="${t.id}">${end ? tHour(t.start + t.dur) : tClock(t)}</b></span></span>
       <span class="ac">${cta}<small>Entrada <b>${tEntry(t)}</b></small></span></span>
@@ -71,7 +71,9 @@ function tCard(t) {
 
 /* ---------- tela Torneios (T01 · T07 · T09 · T11 · T12) ---------- */
 const TL = {filter: 'todos'};
+const tEmpty = g => `<div class="nempty tempty"><span class="ec">${ic('gamepad')}</span><b>Nenhum torneio ${g ? doG(g) + ' ' + g.name : ''} agora</b><span>Novos torneios aparecem toda semana. Enquanto isso, veja os dos outros jogos.</span></div>`;
 SCREENS.torneios = {cls: 'tor', render: () => {
+  if (DK.on) return dkTor(); // computador: Torneios larga do desktop v2 (Figma TI01–TI12), js/desk.js
   const list = TOURNEYS.filter(t => TL.filter === 'todos' || t.game === TL.filter);
   const mine = list.filter(t => t.joined), open = list.filter(t => !t.joined && tState(t) !== 'Encerrado');
   const g = TL.filter === 'todos' ? null : gameById(TL.filter);
@@ -80,11 +82,13 @@ SCREENS.torneios = {cls: 'tor', render: () => {
     <div class="hscroll">${gameBlock('todos', !g, 'data-tf="todos"')}${['truco', 'cacheta', 'buraco', 'poker', 'sinuca'].map(id => gameBlock(id, TL.filter === id, `data-tf="${id}"`)).join('')}</div>
     ${mine.length ? `${stitle('Seus torneios')}<div class="tlist">${mine.map(tCard).join('')}</div>` : ''}
     ${open.length ? `${stitle('Disponíveis')}<div class="tlist">${open.map(tCard).join('')}</div>` : ''}
-    ${mine.length || open.length ? '' : `<div class="nempty tempty"><span class="ec">${ic('gamepad')}</span><b>Nenhum torneio ${g ? doG(g) + ' ' + g.name : ''} agora</b><span>Novos torneios aparecem toda semana. Enquanto isso, veja os dos outros jogos.</span></div>`}
+    ${mine.length || open.length ? '' : tEmpty(g)}
   </div></div>${navbar('torneios')}`;
 }, click: e => {
   const f = e.target.closest('[data-tf]'); if (f) { TL.filter = f.dataset.tf; rerender(); return; }
-  const c = e.target.closest('[data-tor]'); if (c) ACT.tInfo(c.dataset.tor);
+  const c = e.target.closest('[data-tor]'); if (!c) return;
+  if (DK.on && TSH && TSH.dk && TSH.id === c.dataset.tor) { TSH = null; rerender(); return; }
+  ACT.tInfo(c.dataset.tor);
 }};
 
 /* ---------- sheet do torneio (T02 Regras · T03 Prêmios · T04/T11 Ranking) ---------- */
@@ -105,12 +109,13 @@ function tPrizesHTML(t) {
 function tRankHTML(t) {
   if (tNow() < t.start) return `<div class="nempty tempty"><span class="ec">${ic('podium')}</span><b>O ranking abre às ${tHour(t.start)}</b><span>Quando o torneio começar, cada vitória soma pontos aqui. ${t.joined ? 'Você já está na lista.' : 'Inscreva-se para aparecer na lista.'}</span></div>`;
   const all = tRank(t), me = all.find(r => r.me), top = all.slice(0, 4);
-  const row = r => `<div class="rrow ${r.me ? 'me' : r.pos <= 3 ? 'top' : ''}"><em>${r.pos}</em>${av(r.crew, r.g, 's')}<span class="tx"><b>@${esc(r.nick)}${r.me ? ' (você)' : ''}</b><small>${r.w} ${r.w === 1 ? 'vitória' : 'vitórias'}${r.me && r.l ? ` · ${r.l} ${r.l === 1 ? 'derrota' : 'derrotas'}` : ''}</small></span><span class="pts"><b>${r.pts} pts</b>${tPrizeAt(t, r.pos) && r.pts ? `<small class="pz">${fmt(tPrizeAt(t, r.pos))}</small>` : ''}</span></div>`;
+  const row = r => `<div class="rrow ${r.me ? 'me' : r.pos <= 3 ? 'top' : ''}"><em>${r.pos}</em><span class="slot">${pav(r.crew, r.g, r.me && typeof patKey === 'function' ? patKey() : 'ouro-6', 's')}</span><span class="tx"><b>@${esc(r.nick)}${r.me ? ' (você)' : ''}</b><small>${r.w} ${r.w === 1 ? 'vitória' : 'vitórias'}${r.me && r.l ? ` · ${r.l} ${r.l === 1 ? 'derrota' : 'derrotas'}` : ''}</small></span><span class="pts"><b>${r.pts} pts</b>${tPrizeAt(t, r.pos) && r.pts ? `<small class="pz">${fmt(tPrizeAt(t, r.pos))}</small>` : ''}</span></div>`;
   return `<div class="trank">${top.map(row).join('')}${me && me.pos > 4 ? row(me) : ''}</div>${t.joined ? '' : '<p class="qinfo">Inscreva-se para aparecer no ranking.</p>'}`;
 }
 function tSheetHTML() {
   const t = tById(TSH.id), s = tState(t), live = s === 'Ao vivo', end = s === 'Encerrado', g = gameById(t.game), me = tMe(t);
-  const stats = live && t.joined ? stat('trophy', fmt(t.prize), 'prêmio') + stat('medal', `${me.pos}º`, 'sua posição') : stat('trophy', fmt(t.prize), 'prêmio') + stat('friends', t.players, 'inscritos');
+  // ao vivo e inscrito: sem os números, o ranking já mostra a sua posição (Figma T11 / TI11)
+  const stats = live && t.joined ? '' : stat('trophy', fmt(t.prize), 'prêmio') + stat('friends', t.players, 'inscritos');
   const body = TSH.tab === 'premios' ? tPrizesHTML(t) : TSH.tab === 'ranking' ? tRankHTML(t) : tRulesHTML(t);
   let cta, note;
   if (end) { cta = btn('Fechar', 'sec', 'l', 'data-a="closeSheet"', 'wide'); note = me ? `Você terminou em ${me.pos}º com ${me.pts} pontos.` : 'Este torneio já terminou.'; }
@@ -119,17 +124,22 @@ function tSheetHTML() {
   else { cta = btn(t.entry ? `Inscrever · ${fmt(t.entry)}` : 'Inscrever grátis', 'pri', 'l', `data-a="tJoin:${t.id}"`, 'wide'); note = live ? 'O torneio já começou: inscreva-se e jogue até o fim.' : t.entry ? 'Se cancelar antes do início, a entrada volta para o seu saldo.' : 'Dá pra cancelar a inscrição até o torneio começar.'; }
   return `<div class="thead"><span class="gm" style="--gt:${tTint(t)}">${ic(GAME_ICON[t.game])}</span><span class="tx"><b>${esc(t.name)}</b><small>${tLine(t)} · ${tDay(t.start)}, ${tWindow(t).replace('das ', '')}</small></span></div>
     ${end ? '' : tCountdown(t, live ? 'Termina em' : 'Começa em')}
-    <div class="tstats">${stats}</div>
+    ${stats ? `<div class="tstats">${stats}</div>` : ''}
     ${tabs([['tTab:regras', 'Regras'], ['tTab:premios', 'Prêmios'], ['tTab:ranking', 'Ranking']], 'tTab:' + TSH.tab, tabStyle(g, t.variant), 'a')}
     ${body}
     <div class="tcta">${cta}<p class="qinfo">${note}</p></div>`;
 }
-function openTSheet(id, tab) { TSH = {id, tab}; openSheet(tSheetHTML(), {cls: 'g16 tsh', onClose: () => { TSH = null; }}); }
-function paintTSheet() { const s = $('#sheet .bsheet.tsh'); if (s && TSH) s.innerHTML = '<span class="handle"></span>' + tSheetHTML(); }
+function openTSheet(id, tab) {
+  if (DK.on && CUR === 'torneios' && !$('#view').hidden) { TSH = {id, tab, dk: 1}; rerender(); return; } // computador: detalhe ao lado (Figma TI02–TI04, TI11)
+  TSH = {id, tab}; openSheet(tSheetHTML(), {cls: 'g16 tsh', onClose: () => { TSH = null; }}); }
+function paintTSheet() {
+  if (TSH && TSH.dk) { const d = $('#view .tdet'); if (d) d.innerHTML = tSheetHTML(); return; }
+  const s = $('#sheet .bsheet.tsh'); if (s && TSH) s.innerHTML = '<span class="handle"></span>' + tSheetHTML(); }
 
 /* ---------- sheets de confirmação (T05 confirmar · T06 saldo insuficiente · T08 cancelar · T10 aviso) ---------- */
 function tAsk(o) {
-  TSH = null;
+  const dk = TSH && TSH.dk; TSH = null;
+  if (dk && CUR === 'torneios') rerender();
   openSheet(`<div class="task">${ic(o.icon, 'hero')}${o.tag ? tag(o.tag, 'gold') : ''}<div class="tx"><h2>${o.title}</h2><p>${o.text}</p></div>
     ${o.rows ? `<div class="tsum">${o.rows.map(r => r === '-' ? '<i></i>' : `<div><span>${r[0]}</span><b class="${r[2] || ''}">${r[1]}</b></div>`).join('')}</div>` : ''}
     ${o.extra || ''}
@@ -143,6 +153,7 @@ function tToast(icon, title, text) {
   $('#app').appendChild(d); setTimeout(() => d.remove(), 3600);
 }
 function tDoJoin(t) {
+  if (TSH && TSH.dk) TSH = null;
   t.joined = true; t.joinedAt = tNow(); t.players++;
   if (t.entry) ST.saldo = +(ST.saldo - t.entry).toFixed(2);
   closeSheet(); refreshChrome(); if (CUR === 'torneios') rerender();

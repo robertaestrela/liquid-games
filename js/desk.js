@@ -17,7 +17,7 @@ const dkMode = () => isPC() && innerWidth >= 1024 && innerWidth >= innerHeight *
 
 function dkApply() {
   const on = dkMode(), b = document.body;
-  if (on !== DK.on) { closeNotifs(); DK.on = on; b.classList.toggle('dk', on); if ((CUR === 'jogos' || CUR === 'lobby') && ST.onboarded) rerender(); }
+  if (on !== DK.on) { closeNotifs(); DK.on = on; b.classList.toggle('dk', on); if (dkWideScr() && ST.onboarded) rerender(); }
   if (!on) return;
   const rail = innerWidth < 1280;
   b.classList.toggle('dk-rail', rail);
@@ -29,10 +29,14 @@ function dkApply() {
 // telas do desktop v2 que já têm layout largo de verdade: ocupam o miolo inteiro, sem a coluna 9:16
 // a partida também é larga (Figma GPI01 · Partida): placar no topo, mesa horizontal 16:9 e a barra do jogo, num cartão no miolo
 const dkGame = () => DK.on && !$('#scr-game').hidden;
-const dkWide = () => DK.on && (dkGame() || ((CUR === 'jogos' || CUR === 'lobby') && $('#scr-game').hidden && !$('#sinucaWrap')));
+// a Sinuca (Figma DSTB01) também ganha o cartão largo: o jogo 3D fica numa coluna 9:16 no meio dele
+const dkSin = () => DK.on && !!$('#sinucaWrap');
+// telas largas sem partida: Menu inicial, Salas, Loja (vitrine e família · Figma DCL01/DCL02) e Missões (DMS01)
+const dkWideScr = () => CUR === 'jogos' || CUR === 'lobby' || CUR === 'loja' || CUR === 'missoes' || CUR === 'torneios' || CUR === 'ranking' || CUR === 'rankGame' || CUR === 'profile' || CUR === 'history' || CUR === 'inventario' || CUR === 'settings' || (CUR === 'picker' && famOn(PICK.pack));
+const dkWide = () => DK.on && (dkGame() || dkSin() || (dkWideScr() && $('#scr-game').hidden && !$('#sinucaWrap')));
 function dkFit() {
   const a = $('.stage-wrap'), ph = $('#phone');
-  const w = dkWide(); document.body.classList.toggle('dk-wide', w); document.body.classList.toggle('dk-game', dkGame());
+  const w = dkWide(); document.body.classList.toggle('dk-wide', w); document.body.classList.toggle('dk-game', dkGame()); document.body.classList.toggle('dk-sin', dkSin()); document.body.classList.toggle('dk-nochat', w && CUR === 'settings' && !dkGame() && !dkSin()); // Ajustes: página larga sem o chat (Figma AJI01)
   if (w) { ph.style.transform = 'none'; return; }
   // no máximo 456×812 (coluna do Figma em 1920×1080); diminui em telas menores
   const s = Math.min(812 / DK_H, (a.clientHeight - 48) / DK_H, (a.clientWidth - 48) / DK_W);
@@ -60,7 +64,7 @@ const DK_MENU = [
 function dkActive() {
   const c = CUR;
   if (c === 'pacote' || c === 'picker' || c === 'diamantes') return 'loja';
-  if (c === 'rankGame') return 'ranking';
+  if (c === 'rankGame') return 'lobby'; // aberto pelo troféu da sala: o menu marca Salas (Figma RI05/RI06)
   if (c === 'jogos' && !hasSkin()) return 'lobby';
   return c;
 }
@@ -151,6 +155,110 @@ function dkSalas() {
     ${lbMesas(true)}
   </div></div>`;
 }
+// Loja (Figma DCL01 / DLI02): central sem palco · título com as categorias à direita · destaques em carrossel e pacotes em grade
+// (ou os baralhos) · estado e ações são os do celular (js/loja.js)
+function dkLoja() {
+  const body = LOJA.cat === 'baralhos' ? dkGrp('Baralhos', 'Ative o verso que quiser · vale em todos os jogos', '', lojaDecks())
+    : `<section class="grp dst">${lojaCar()}</section>${dkGrp('Pacotes de skins', 'Cada família em 3 classes: Comum, Rara e Mística', '', lojaGrid())}`;
+  return `<div class="dkc np"><div class="painel loja-dk"><div class="cab"><h1>Loja</h1><div class="cats">${lojaCats()}</div></div>${body}</div></div>`;
+}
+// Missões (Figma DMS01 / DMS02): central sem palco · título · card de nível 400 e login diário lado a lado · grupo Missões em 2 colunas
+// (a semanal em etapas ocupa a linha toda) e Completas embaixo · estado, relógios e o resgate (patente voando até o nível) são os do celular (js/missoes.js)
+function dkMis() {
+  const ready = MIS.list.filter(m => m.st === 'ready').length, order = {ready: 0, steps: 1, prog: 2, open: 3};
+  const list = [...MIS.list].sort((a, b) => order[a.st] - order[b.st]);
+  const novas = `<span class="novas">${ic('timer')}<span><small>Novas em</small><b data-mcd="${MIS.newAt}">${hms(MIS.newAt - Date.now())}</b></span></span>`;
+  return `<div class="dkc np"><div class="painel mis-dk"><div class="cab"><h1>Missões</h1></div>
+    <div class="topo">${levelCard()}${loginCard()}</div>
+    <section class="grp mlist"><div class="gh"><div class="tx"><b>Missões</b><small>${ready ? `${ready} pronta${ready > 1 ? 's' : ''} pra resgatar · ` : ''}cada missão tem o seu prazo</small></div>${novas}</div>
+      <div class="mgrid">${list.map(m => missionCard(m)).join('')}</div>
+      ${MIS.done.length ? `<div class="cmp"><b class="sub">Completas</b><div class="mgrid">${MIS.done.map(m => missionCard(m, true)).join('')}</div></div>` : ''}</section>
+  </div></div>`;
+}
+// Torneios (Figma TI01–TI12): central sem palco · título · jogos em fileira (o filtro) · Seus torneios e Disponíveis em grade de 3;
+// com um torneio aberto, a lista vira coluna de 448 e o detalhe (o mesmo do sheet do celular: Regras · Prêmios · Ranking) fica ao lado.
+// Estado, relógio e ações são os do celular (js/torneios.js); confirmar, saldo insuficiente, cancelar e o aviso de início abrem no meio
+// Ranking largo (Figma RI01–RI06): jogos em blocos, Diário|Semanal e Alto|Médio|Baixo juntos, pódio à esquerda e a classificação (4º ao 11º + você) à direita
+// pelo troféu da sala (rankGame): "‹ Salas" em cima e o título Ranking do jogo · filtros, pontos e você fixado são os mesmos do celular (js/social.js)
+function dkRank(fromRoom) {
+  const g = rkGame(), gc = g.id === 'truco' ? 'var(--game-paulista)' : g.color;
+  const top = fromRoom ? `<div class="tt"><button class="bk" data-a="back">${svg('i-chev-l-light')}Salas</button><h1>Ranking do jogo</h1></div>` : '<h1>Ranking</h1>';
+  return `<div class="dkc np"><div class="painel rk-dk"><div class="cab">${top}</div>
+    <div class="jogos">${GAMES.map(x => gameBlock(x.id, x.id === g.id, `data-rkf="${x.id}"`)).join('')}</div>
+    <div class="rkfl">${tabs([['diario', 'Diário'], ['semanal', 'Semanal']], RK.per, '', 'rkp')}${tabs([['alto', 'Alto'], ['medio', 'Médio'], ['baixo', 'Baixo']], RK.lvl, '', 'rkl')}</div>
+    <div class="ld"><section class="grp pod">${podiumHTML(gc, rkPts, true)}</section>
+      <section class="grp cls"><div class="rlist">${RANK_ROWS.slice(0, 8).map((r, k) => rowHTML([r[0], r[1], rkPts(r[2]), r[3]], k + 4, g.name)).join('')}</div>${meRow(g.name, rkPts('3.120'))}</section></div></div></div>`;
+}
+// Perfil largo (Figma PI01/PI04): grupo do perfil (hero + 4 números numa linha) · Partidas recentes | Inventário + Sair da conta
+function dkProf() {
+  const d = histData(), recent = d.every.slice(0, 5);
+  const fams = PACK_ORDER.filter(id => ownLvl(id) >= 0), fid = fams.includes(packOf(ST.crew)) ? packOf(ST.crew) : fams[0];
+  const box = (label, extra, tiles, one) => `<div class="ibox"><div class="ih"><span>${label}</span>${extra || ''}</div><div class="its ${one ? 'one' : ''}">${tiles}</div></div>`;
+  let fam = box('Skins', '', invLoja(), true);
+  if (fid) { const r = PACKS[fid].roles[0], top = ownLvl(fid), worn = wearLvl(r) != null ? wearLvl(r) : top; fam = box(famName(fid), clsTag(Math.min(worn, top)), invPair(fid, Math.min(worn, top), worn).replace(/^<div class="pair">|<\/div>$/g, '')); }
+  const decks = decksOwned(), cur = decks.find(x => x[0] === ST.deck), two = (cur ? [cur, ...decks.filter(x => x !== cur)] : decks).slice(0, 2).sort((a, b) => decks.indexOf(a) - decks.indexOf(b));
+  const deckT = two.map(d => itile(ST.deck === d[0], `<span style="position:relative;width:40px;height:56px">${deckBack(d[0])}</span>`, deckLabel(d), `data-inv="deck:${d[0]}"`)).join('');
+  const tn = tacoNow(), taco = itile(true, cueArt(tn), tn === 'padrao' ? 'Padrão' : famShort(tn), `data-inv="taco:${tn}"`);
+  return `<div class="dkc np"><div class="painel prof-dk"><div class="cab"><h1>Perfil</h1></div>
+    <section class="grp ptopo"><div class="pt">${profHero()}${profStats(true)}</div></section>
+    <div class="ld">
+      ${dkGrp('Partidas recentes', '', `<button class="vl" data-a="go:history">Ver histórico completo →</button>`, `${hsumHTML(d)}${hdaysHTML(recent)}`, 'prec')}
+      <div class="col">${dkGrp('Inventário', '', `<button class="vl" data-a="go:inventario">Ver tudo →</button>`, `<div class="iboxes">${fam}${box('Baralhos', '', deckT, two.length < 2)}${box('Tacos', '', taco, true)}</div>`, 'pinv')}
+        <button class="logout" data-a="logout">Sair da conta</button></div>
+    </div>
+  </div></div>`;
+}
+// Histórico largo (Figma PI03/PI05): ‹ Perfil + título, filtros, resumo e a lista num grupo
+function dkHist() {
+  const d = histData();
+  return `<div class="dkc np"><div class="painel hist-dk"><div class="cab"><div class="tt"><button class="bk" data-a="go:profile">${svg('i-chev-l-light')}Perfil</button><h1>Histórico de partidas</h1></div></div>
+    <div class="hfilters">${hchipsHTML()}</div>
+    ${hsumHTML(d)}
+    <section class="grp hgrp">${hdaysHTML(d.all)}</section>
+  </div></div>`;
+}
+// Inventário largo (Figma INI01/INI01b): ‹ Perfil + título · Skins (famílias em 3 colunas; aberta ocupa 2) | Baralhos, Baralhos das famílias e Tacos
+function dkInv(parts) {
+  const [sk, ...rest] = parts, grp = ([t, inner, cls]) => dkGrp(t, '', '', `<div class="${cls}">${inner}</div>`);
+  return `<div class="dkc np"><div class="painel inv-dk"><div class="cab"><div class="tt"><button class="bk" data-a="go:profile">${svg('i-chev-l-light')}Perfil</button><h1>Inventário</h1></div></div>
+    <div class="ld">${grp(sk)}<div class="col">${rest.map(grp).join('')}</div></div>
+  </div></div>`;
+}
+// Ajustes largo (Figma AJI01): sem o chat; 2 colunas de grupos (Conta, Personalizar, Segurança, Histórico | Preferências, Limites, Sobre + Sair da conta)
+function dkSet(groups) {
+  const col = n => groups.filter(g => g[2] === n).map(([t, items]) => dkGrp(t, '', '', `<div class="gcard">${items}</div>`)).join('');
+  return `<div class="dkc np"><div class="painel set-dk"><div class="cab"><h1>Ajustes</h1></div>
+    <div class="ld"><div class="col">${col(1)}</div><div class="col">${col(2)}<button class="logout" data-a="logout">Sair da conta</button></div></div>
+  </div></div>`;
+}
+function dkTor() {
+  if (TSH && TSH.dk && ($('#view').hidden || !$('#view .tor-dk'))) TSH = null; // voltou para a tela: começa sem torneio aberto
+  const list = TOURNEYS.filter(t => TL.filter === 'todos' || t.game === TL.filter);
+  const mine = list.filter(t => t.joined), open = list.filter(t => !t.joined && tState(t) !== 'Encerrado');
+  const g = TL.filter === 'todos' ? null : gameById(TL.filter);
+  if (TSH && TSH.dk && !list.some(t => t.id === TSH.id)) TSH = null;
+  const sel = TSH && TSH.dk ? TSH.id : '';
+  const grp = (title, arr) => arr.length ? `<section class="grp"><div class="gh"><div class="tx"><b>${title}</b></div></div><div class="tgrid">${arr.map(t => tCard(t, t.id === sel)).join('')}</div></section>` : '';
+  const groups = grp('Seus torneios', mine) + grp('Disponíveis', open);
+  const body = !groups ? tEmpty(g) : sel ? `<div class="ld"><div class="col">${groups}</div><section class="grp tdet tsh">${tSheetHTML()}</section></div>` : groups;
+  return `<div class="dkc np"><div class="painel tor-dk"><div class="cab"><div class="tt"><h1>Torneios</h1><p>Inscreva-se e dispute o prêmio.</p></div></div>
+    <div class="jogos">${gameBlock('todos', !g, 'data-tf="todos"')}${['truco', 'cacheta', 'buraco', 'poker', 'sinuca'].map(id => gameBlock(id, TL.filter === id, `data-tf="${id}"`)).join('')}</div>
+    ${body}
+  </div></div>`;
+}
+// família da Loja (Figma DCL02 / DCL07 / DCL08): palco com o personagem à esquerda · classes, o que vem e Comprar | Comparar classes à direita
+function dkPicker() {
+  const id = PICK.pack, p = PACKS[id], n = nCls(id), t = tierOf(PICK.c, PICK.l), cc = crewColor(PICK.c, PICK.g);
+  const crew = [[p.roles[0], 'ele'], [p.roles[0], 'ela']];
+  const sub = n === 4 ? `Esta família vem em 4 classes, com a Lendária. A classe vale para a família toda: ${p.incl}.` : `Cada família vem em ${n} classes. A classe vale para a família toda: ${p.incl}.`;
+  return `<div class="dkc pick">
+    <div class="palco" style="--cc:${cc}"><video src="${stageVid(PICK.c, PICK.g, t)}" autoplay muted loop playsinline preload="auto" poster="${stagePoster(PICK.c, PICK.g, t)}"></video><i class="shade"></i>
+      <button class="arrow p" data-a="pickStep:-1" aria-label="Anterior">${svg('i-chev-l-light')}</button><button class="arrow n" data-a="pickStep:1" aria-label="Próximo">${svg('i-chev-r-light')}</button>
+      <div class="ident">${clsTag(PICK.l)}<b>${crewName(PICK.c, PICK.g)}</b><small><i></i>${ROLE_SUB[PICK.c]}</small></div></div>
+    <div class="painel"><button class="voltar" data-a="pickBack">‹ ${PICK.back === 'loja' ? 'Loja' : 'Voltar'}</button>
+      ${dkGrp(famName(id), sub, '', `${tabs([['ele', 'Ele'], ['ela', 'Ela']], PICK.g, PICK.g === 'ela' ? 'rosa' : '', 'pg')}${famBody(crew, true)}`, 'fam')}
+    </div></div>`;
+}
 Object.assign(ACT, {
   dkQp: id => {
     const i = QP.sel.indexOf(id); if (i < 0) QP.sel.push(id); else QP.sel.splice(i, 1);
@@ -179,7 +287,7 @@ function dkChatSkeleton() {
   i.addEventListener('keydown', e => { if (e.key === 'Enter') ACT.dkSay(); });
   $('#dkcTabs').addEventListener('click', e => { const t = e.target.closest('[data-dkcg]'); if (t) { CHAT.game = t.dataset.dkcg; paintChat(); } });
 }
-// Chat Global (Figma chat ao vivo ☰ Type=Global): a conversa de todos os jogos · só no painel do computador
+// Chat Global (Figma chat ao vivo ☰ Type=Global · M01): a conversa de todos os jogos · no painel do computador e no Chat do celular
 const DK_ONLINE = () => Object.values(ONLINE).reduce((a, v) => a + +String(v).replace(/\D/g, ''), 0).toLocaleString('pt-BR');
 CHAT.feeds.global = seedFeed('truco').map(m => m.type === 'oficial' ? {...m, t: 'bônus no ar pra galera do Truco! Corre que acaba.'} : m);
 // abas do chat (DS chat-room-tab): Global + um chat por jogo · o Poker não tem aba no painel (Figma)

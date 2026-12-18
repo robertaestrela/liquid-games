@@ -13,6 +13,18 @@ function hex(crew, g, w = 'm', h, dot = true, opts = {}) {
   if (crew === 'nenhum' || !crew) return `<span class="hav empty" style="--w:${w}px;--h:${w}px"><svg class="av0" viewBox="0 0 40 40" fill="none" stroke="#eeeef0" stroke-width="2" aria-hidden="true"><circle cx="20" cy="20" r="18.5"/><circle cx="20" cy="15.5" r="6"/><path d="M8.6 32.4c2.3-4.5 6.5-7.4 11.4-7.4s9.1 2.9 11.4 7.4"/></svg>${opts.add ? `<span class="add">${svg('i-plus')}</span>` : ''}</span>`;
   return `<span class="hav" style="--w:${w}px;--h:${h}px;--cc:${crewColor(crew, g)}"><i class="gl"></i><span class="hx"><img src="${photo(crew, g)}" alt=""></span>${dot ? '<i class="on"></i>' : ''}</span>`;
 }
+// header-avatar-patente-estrela-games (Figma Ranking RI01/M01): foto no hexágono, moldura da patente por cima e a plaquinha com o nível embaixo
+// moldura medida na foto XL de 72×78: [largura, altura, x da foto, y da foto] · tamanhos da foto S 32×35 · M 44×48 · L 56×60 · XL 72×78 e da plaquinha
+const PAT_FRAME = {iniciante: [72, 80, 0, 0], bronze: [90, 80, 9, 0], prata: [112, 80, 20, 0], ouro: [118, 102, 23, 22], platina: [114, 94, 21, 14], diamante: [116, 104, 22, 24]};
+const PAV_SIZE = {s: [32, 35, 26, 14, 12], m: [44, 48, 26, 14, 12], l: [56, 60, 34, 18, 14], xl: [72, 78, 44, 24, 16]};
+// noFrame: ◉ Insígnia=False (card do jogador): só o hexágono com a plaquinha, sem a moldura da patente
+function pav(crew, g, pk = 'iniciante-1', size = 's', noFrame = false) {
+  const [tier0, n] = String(pk).split('-'), tier = PAT_FRAME[tier0] ? tier0 : 'iniciante', F = noFrame ? [72, 78, 0, 0] : PAT_FRAME[tier], [w, h, pw, ph, fs] = PAV_SIZE[size] || PAV_SIZE.s, k = w / 72;
+  const x = Math.round(F[2] * k), y = Math.round(F[3] * k), W = Math.round(F[0] * k), H = Math.round(F[1] * k), py = y + Math.round(h * 65 / 78);
+  const pic = crew === 'nenhum' || !crew ? `<svg class="av0" viewBox="0 0 40 40" fill="none" stroke="#eeeef0" stroke-width="2" aria-hidden="true"><circle cx="20" cy="15.5" r="6"/><path d="M8.6 32.4c2.3-4.5 6.5-7.4 11.4-7.4s9.1 2.9 11.4 7.4"/></svg>` : `<img src="${photo(crew, g)}" alt="">`;
+  const pl = n ? `<span class="pl ${tier}" style="left:${x + (w - pw) / 2}px;top:${py}px;width:${pw}px;height:${ph}px;font-size:${fs}px"><img src="${A}icons/placa-${tier}.svg" alt=""><b>${n}</b></span>` : '';
+  return `<span class="pav ${size}" style="width:${W}px;height:${Math.max(H, n ? py + ph : 0)}px"><span class="hx" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${pic}</span>${noFrame ? '' : `<img class="mf" src="${I('moldura-' + tier)}" alt="" style="width:${W}px;height:${H}px">`}${pl}</span>`;
+}
 // avatar-estrela-games · círculo com foto (Loja, sala, perfil)
 function av(crew, g, size = 'm', opts = {}) {
   const lvl = opts.level ? `<span class="lvl">${opts.level}</span>` : '';

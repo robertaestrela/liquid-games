@@ -190,7 +190,7 @@
 .tcard .info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .tcard .info>b{font:600 14px/1.2 var(--f-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tcard .info>small{font:500 12px/1.2 var(--f-ui);color:var(--text-on-color-subtle);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tcard .tm{display:flex;align-items:center;gap:4px;font:500 12px/1.2 var(--f-ui);color:var(--text-on-color-subtle);white-space:nowrap}
+.tcard .tm{display:flex;align-items:center;gap:4px;padding:0;border-radius:0;background:none;font:500 12px/1.2 var(--f-ui);color:var(--text-on-color-subtle);white-space:nowrap} /* sem a pílula do relógio das Missões (.tm em missoes.css) */
 .tcard .tm b{font:600 12px/14px var(--f-display);color:var(--text-default);font-variant-numeric:tabular-nums}
 .tcard .tm b.live{color:var(--text-error)}
 .tcard .ac{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none}
@@ -219,7 +219,7 @@
 .tcd .cells span{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px;border-radius:12px;background:var(--bg-raised);box-shadow:inset 0 0 0 1px var(--border-muted)}
 .tcd .cells b{font:700 20px/1.2 var(--f-display);font-variant-numeric:tabular-nums}
 .tcd .cells small{font:500 10px/1 var(--f-ui);color:var(--text-muted)}
-.tstats{display:flex;gap:8px}
+.tstats{display:flex;gap:2px;border-radius:8px;overflow:hidden} /* Figma T02 / TI02: os 2 números colados, cantos de 8 */
 .tstats .c{flex:1;min-width:0;display:flex;align-items:center;gap:12px;height:60px;padding:12px 16px;background:var(--bg-raised)}
 .tstats .c .ic{width:36px;height:36px}
 .tstats .c span{display:flex;flex-direction:column;min-width:0}
@@ -234,9 +234,16 @@
 .tprz b{flex:1;min-width:0;font:500 16px/1 var(--f-ui)}
 .tprz em{font:500 14px/1 var(--f-ui);font-style:normal;color:var(--text-prize)}
 .trank .rrow,.trank .rrow+.rrow{border-radius:16px;background:linear-gradient(180deg,var(--surface-card-top),var(--surface-card-bottom));box-shadow:inset 0 0 0 1px var(--border-muted)}
-.trank .rrow.me{background:#3bb0d42e;box-shadow:inset 0 0 0 1px var(--btn-primary-top)}
-.trank .rrow.top>em{color:var(--text-brand)}
-.trank .rrow .pts small.pz{color:var(--text-prize)}
+/* rank-row-estrela-games (Figma T11 / TI11): 78 de altura, posição 20, avatar 52×56, nick 16 · Top = posição e pontos em dourado, Você = fundo e borda dourados */
+.trank .rrow{min-height:78px;border-radius:12px}
+.trank .rrow>em{width:28px;font:700 20px/1.2 var(--f-display);color:var(--text-subtle)}
+.trank .rrow .tx{gap:2px}
+.trank .rrow .tx b{font:500 16px/1 var(--f-display)}
+.trank .rrow .pts{gap:0}
+.trank .rrow .pts b{font:600 14px/1.2 var(--f-display)}
+.trank .rrow .pts small.pz{font:600 12px/1.2 var(--f-display);color:var(--text-prize)}
+.trank .rrow.top>em,.trank .rrow.top .pts b{color:var(--text-brand)}
+.trank .rrow.me{background:var(--bga-secondary-16);box-shadow:inset 0 0 0 1px var(--border-gold-top)}
 .tcta{display:flex;flex-direction:column;gap:8px}
 .tcta .qinfo,.task .qinfo{font-size:10px}
 /* sheets de confirmação · confirmar, saldo insuficiente, cancelar, aviso de início */
@@ -342,14 +349,17 @@
 .nitem .tx .tr b{flex:1;min-width:0;font:600 14px/1.2 var(--f-display)}
 .nitem .tx>span:not(.tr){font:500 12px/1.2 var(--f-ui);color:var(--text-muted)}
 .nitem .tx small{font:500 10px/1 var(--f-ui);color:var(--text-subtle)}
-.nempty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 16px;text-align:center}
-.nempty .ic{width:64px;height:64px}
-.nempty b{font:600 16px/1.2 var(--f-display)}
-.nempty span{font:500 12px/1.4 var(--f-ui);color:var(--text-muted)}
+/* empty-state-estrela-games (Figma NI04/N04): ilustração 96 com ícone 56, título 20, texto 12 */
+.nempty{display:flex;flex-direction:column;align-items:center;gap:12px;padding:32px 24px;text-align:center}
+.nempty .ill{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,var(--surface-elevated-top),var(--surface-elevated-bottom))}
+.nempty .ill .ic{width:56px;height:56px}
+.nempty b{font:700 20px/1.2 var(--f-display)}
+.nempty>span:not(.ill):not(.ec){font:400 12px/1.5 var(--f-ui);color:var(--text-muted)}
 
 /* ---------- Perfil / Ajustes / Ranking / Histórico ---------- */
 .pcontent{display:flex;flex-direction:column;gap:16px;padding:4px 8px 104px}
-.phero{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:var(--bga-strong-50);box-shadow:inset 0 0 0 1px var(--border-muted);min-height:96px}
+.phero{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:var(--bga-strong-50);box-shadow:inset 0 0 0 1px var(--border-muted);min-height:114px}
+.phero>.pav{margin:2px 0}
 .phero .hav .on{width:14px;height:14px;left:50px;top:54px;box-shadow:0 0 0 2px var(--bg-subtle)}
 .phero .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .phero .tx b{font:700 20px/1.2 var(--f-display);text-transform:uppercase;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -367,6 +377,7 @@
 .li{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px;text-align:left;width:100%}
 .itile{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;flex:none;background:linear-gradient(180deg,var(--surface-elevated-top),var(--surface-elevated-bottom))}
 .itile .ic{width:32px;height:32px}
+.li .itile{background:none} /* list-item do DS: o ícone 3D vem sem fundo (Figma M01) */
 .li+.li{box-shadow:inset 0 1px 0 var(--border-muted)}
 .li .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .li .tx b{font:500 16px/1 var(--f-ui)}
@@ -382,42 +393,58 @@
 .tgl-sw.on::after{transform:translateX(18px)}
 .grp{display:flex;flex-direction:column;gap:6px}
 .grp>small{padding:0 4px;font:500 10px/1 var(--f-ui);color:var(--text-subtle);letter-spacing:.04em}
-.logout{height:55px;text-align:center;border-radius:16px;background:var(--bga-strong-50);box-shadow:inset 0 0 0 1px var(--border-muted);font:600 14px/1.2 var(--f-display);color:var(--text-error);width:100%}
+.logout{height:55px;text-align:center;border-radius:12px;background:var(--bga-strong-50);box-shadow:inset 0 0 0 1px var(--border-muted);font:600 14px/1.2 var(--f-display);color:var(--text-error);width:100%}
 .hfilters{gap:8px}
 .hsum{display:flex;gap:12px}
-.hsum>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:12px;background:linear-gradient(180deg,var(--surface-card-top),var(--surface-card-bottom))}
+.hsum>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:12px;background:var(--bga-strong-50);box-shadow:inset 0 0 0 1px var(--border-muted)}
 .hsum small{font:500 10px/1 var(--f-ui);color:var(--text-subtle)}
 .hsum b{font:600 14px/1.2 var(--f-display)}
 .hday{font:500 10px/1 var(--f-ui);color:var(--text-subtle);letter-spacing:.04em}
 .hlist{display:flex;flex-direction:column;gap:8px}
-.hrow{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:linear-gradient(180deg,var(--surface-card-top),var(--surface-card-bottom));box-shadow:inset 0 1px 0 #ffffff29}
-.hrow>i{width:10px;height:10px;border-radius:50%;background:var(--gc);flex:none}
+.hrow{display:flex;align-items:center;gap:12px;min-height:52px;padding:12px;border-radius:12px;background:var(--bga-strong-50);box-shadow:inset 0 0 0 1px var(--border-muted)}
+.hrow>.ic{width:24px;height:24px;flex:none}
 .hrow .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .hrow .tx b{font:500 16px/1 var(--f-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hrow .tx small{font:500 10px/1 var(--f-ui);color:var(--text-subtle)}
-/* ranking */
+/* ranking (Figma M01 · podium-estrela-games Default e rank-row-estrela-games) */
 .rk .content{display:flex;flex-direction:column;gap:12px;padding:4px 8px 16px}
-.rrace{position:relative;height:240px;flex:none}
+.rrace{position:relative;height:248px;flex:none}
 .rrace .glw{position:absolute;left:40px;top:24px;width:280px;height:180px;border-radius:50%;background:var(--gc,var(--game-todos));filter:blur(60px);opacity:.35}
-.podium{position:absolute;left:8px;right:8px;top:4px;bottom:0;display:flex;align-items:flex-end;justify-content:center;gap:8px}
-.podium .p{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+/* o pódio tem 265 de altura e passa 9 px por baixo da lista, como no Figma */
+.podium{position:absolute;left:8px;right:8px;top:4px;height:265px;display:flex;align-items:flex-end;justify-content:center;gap:8px}
+.podium .p{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.podium .p.n1{flex:0 0 119px}
+.podium .p .slot{flex:none;display:flex;align-items:flex-end;justify-content:center;width:72px;height:68px}
+.podium .p .slot.xl{width:118px;height:116px}
 .podium .p b{font:600 14px/1.2 var(--f-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .podium .p small{font:500 10px/1 var(--f-ui);color:var(--text-muted)}
 .podium .p .blk{width:100%;border-radius:12px;background:var(--bga-strong-50);box-shadow:inset 0 0 0 1px var(--border-muted);display:grid;place-items:center;font:700 32px/1.2 var(--f-display);letter-spacing:-.02em}
 .podium .p.n1 .blk{height:104px;background:linear-gradient(180deg,var(--btn-primary-top),var(--btn-primary-bg));box-shadow:0 0 20px var(--glow-info)}.podium .p.n2 .blk{height:72px}.podium .p.n3 .blk{height:56px}
-.rlist{border-radius:16px;background:var(--bga-strong-50);box-shadow:inset 0 0 0 1px var(--border-muted);overflow:hidden;flex:none}
-.rrow{display:flex;align-items:center;gap:12px;padding:10px 12px;min-height:53px;width:100%;text-align:left}
+.rlist{position:relative;z-index:1;border-radius:16px;background:var(--bga-strong-50);box-shadow:inset 0 0 0 1px var(--border-muted);overflow:hidden;flex:none}
+.rrow{display:flex;align-items:center;gap:12px;padding:10px 12px;width:100%;text-align:left}
 .rrow+.rrow{box-shadow:inset 0 1px 0 var(--border-muted)}
-.rrow>em{width:22px;font:700 14px/1 var(--f-display);font-style:normal;text-align:center;color:var(--text-muted)}
-.rrow .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-.rrow .tx b{font:600 14px/1.2 var(--f-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rrow .tx small{font:500 10px/1 var(--f-ui);color:var(--text-subtle)}
-.rrow .pts{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.rrow>em{flex:none;width:28px;font:700 20px/1.2 var(--f-display);font-style:normal;text-align:center;color:var(--text-subtle)}
+.rrow .slot{flex:none;width:52px;height:56px;display:flex;justify-content:center;padding-top:3px}
+.rrow .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rrow .tx b{font:500 16px/1 var(--f-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rrow .tx small{font:500 10px/1 var(--f-ui);color:var(--text-muted)}
+.rrow .pts{display:flex;flex-direction:column;align-items:flex-end;gap:0}
 .rrow .pts b{font:600 14px/1.2 var(--f-display)}
 .rrow .pts small{font:500 10px/1 var(--f-ui);color:var(--text-success)}
+.rrow .pts .tr{display:flex;align-items:center;gap:2px}
+.rrow .pts .tr svg{width:10px;height:10px;fill:currentColor}
+.rrow .pts .tr.up svg{transform:rotate(180deg)}
 .rrow .pts small.dn{color:var(--text-error)}.rrow .pts small.eq{color:var(--text-subtle)}
-.rrow.me{border-radius:16px;background:#3bb0d42e;box-shadow:inset 0 0 0 1px var(--btn-primary-top)}
+.rrow.me{border-radius:16px;padding:11.5px 12px;background:var(--bga-secondary-16);box-shadow:inset 0 0 0 1.5px var(--btn-secondary-border)}
 .rme{flex:none;padding:4px 8px calc(8px + env(safe-area-inset-bottom,0px));box-shadow:inset 0 1px 0 #ffffff29}
+/* pódio L do computador (Figma RI01): 400 de largura, as três molduras XL e blocos 168/120/96 */
+.rrace.L{width:400px;max-width:100%;height:309px}
+.rrace.L .glw{left:40px;top:20px;width:320px;height:220px}
+.rrace.L .podium{left:0;right:0;top:4px;height:337px;gap:12px}
+.rrace.L .p,.rrace.L .p.n1{flex:1 1 0;gap:8px}
+.rrace.L .p b{font-size:16px}
+.rrace.L .p .blk{border-radius:16px;font-size:40px}
+.rrace.L .p.n1 .blk{height:168px}.rrace.L .p.n2 .blk{height:120px}.rrace.L .p.n3 .blk{height:96px}
 /* card do jogador */
 .pcard{display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 16px 24px;text-align:center}
 .pcard .onl{display:flex;align-items:center;gap:6px;font:500 12px/1 var(--f-ui);color:var(--sys-success)}
@@ -832,3 +859,58 @@ s.old::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;back
 .qpill .mm-ic.s .ic{width:20px;height:20px}
 .qpill b{font-variant-numeric:tabular-nums}
 .qpill em{font-style:normal;color:var(--text-link)}
+
+/* ---------- Chat · Enviar no chat (Figma CI02/CI03 · M02/M03) e cartões enviado/resgatado (CI04/CI05) ---------- */
+.bsheet.csend .cs-f{display:flex;flex-direction:column;gap:16px}
+.bsheet.csend .cs-f>label{font:500 10px/1 var(--f-ui);color:var(--text-muted)}
+.bsheet.csend .amt{height:40px;font-size:12px}
+.cs-step{display:flex;align-items:center;justify-content:space-between;height:48px;padding:6px;border-radius:16px;background:var(--bga-strong-50);box-shadow:inset 0 0 0 1px var(--border-muted)}
+.cs-step>span{font:600 16px/1.2 var(--f-display)}
+.cs-step .bicon.s{width:36px;height:36px;border-radius:18px}
+.cs-step .bicon b{font:600 16px/1 var(--f-display)}
+.cs-tot{display:flex;align-items:center;justify-content:space-between}
+.cs-tot>span:first-child{font:500 12px/1 var(--f-ui);color:var(--text-muted)}
+.cs-tot .v{display:flex;flex-direction:column;align-items:flex-end}
+.cs-tot .v b{font:600 16px/1.2 var(--f-display)}
+.cs-tot .v small{font:500 10px/1 var(--f-ui);color:var(--text-muted)}
+.cs-mesas{display:flex;flex-direction:column;gap:8px}
+.cs-mesa{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:16px;background:var(--bga-strong-50);box-shadow:inset 0 0 0 1px var(--border-muted);text-align:left;cursor:pointer}
+.cs-mesa.on{background:var(--bga-secondary-16);box-shadow:inset 0 0 0 1.5px var(--btn-secondary-border),0 0 12px var(--glow-info)}
+.cs-mesa>.ic{width:36px;height:36px;flex:none}
+.cs-mesa .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.cs-mesa .tx small{font:500 8px/1 var(--f-ui);color:var(--text-muted);text-transform:uppercase;letter-spacing:.02em}
+.cs-mesa .tx b{font:600 12px/1.5 var(--f-display)}
+.cs-mesa .tx span{font:500 10px/1 var(--f-ui);color:var(--text-muted)}
+.cs-mesa .rd{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 2px var(--border-muted)}
+.cs-mesa.on .rd{box-shadow:inset 0 0 0 2px var(--btn-secondary-border)}
+.cs-mesa.on .rd::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--btn-secondary-border)}
+.cs-note{margin:0;font:500 10px/1 var(--f-ui);color:var(--text-muted)}
+.ccard .cdone{flex:none;display:inline-flex;align-items:center;gap:4px;height:26px;padding:4px 10px 4px 8px;border-radius:999px;background:color-mix(in srgb,var(--sys-success) 25%,transparent);box-shadow:inset 0 0 0 1px var(--sys-success);font:500 10px/1 var(--f-ui);color:var(--text-success)}
+.ccard .cdone img.ic{width:16px;height:16px}
+.ccard .cstat{flex:none;display:flex;flex-direction:column;align-items:flex-end}
+.ccard .cstat b{font:600 16px/1.2 var(--f-display)}
+.ccard .cstat small{font:500 10px/1 var(--f-ui);color:var(--text-muted)}
+.ccard.sent .tx b{font:700 12px/1.5 var(--f-display)}
+/* Chat do celular (Figma M01): composer com botões de 36 */
+.chat .composer{gap:6px;padding-top:6px}
+.chat .composer .row{gap:6px}
+.chat .composer .row .bicon,.chat .composer .send{width:36px;height:36px;border-radius:18px}
+.chat .composer .in{height:36px}
+.chat .feed>.sys{display:none}
+.chat>.gtoast-card{top:166px}
+/* Notificações (Figma N01/NI01): título numa linha só, com reticências */
+.ndrop .nitem .tx .tr b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* card do jogador · vídeo da skin (Figma M06 / PI08): capa 1:1 no celular, 4:5 no computador; vídeo centralizado com a cabeça garantida */
+.bsheet.pcv{gap:8px;padding:8px 8px calc(32px + env(safe-area-inset-bottom,0px))}
+.pcv{display:flex;flex-direction:column;gap:8px}
+.pcv .cap{position:relative;height:360px;border-radius:16px;overflow:hidden;background:var(--bg-raised);box-shadow:inset 0 0 0 1px var(--border-muted)}
+.pcv .cap video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%}
+.pcv .cap .xbtn{position:absolute;right:16px;top:16px;z-index:1;display:none}
+.pcv .who{position:relative;margin-top:-48px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.pcv .who .id{display:flex;flex-direction:column;align-items:center;gap:4px}
+.pcv .who h3{margin:0;font:700 24px/1.2 var(--f-display);color:var(--text-default)}
+.pcv .who .id span{font:500 14px/1 var(--f-ui);color:var(--text-muted)}
+.pcv .acts{display:flex;gap:12px;padding:16px 8px 0}
+.pcv .acts .btn{flex:1 1 0;min-width:0}
+body.dk .pcv .cap .xbtn{display:grid}

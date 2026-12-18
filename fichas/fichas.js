@@ -77,7 +77,7 @@ function mtop() {
 }
 const me = () => `<div class="me">${hav(32, 35)}<span><b>${esc(F.nick)}</b><small>ID 529024054</small></span></div>`;
 function ptitle(t, sub, mob) {
-  const right = page() === 'fichas' ? me() : `<div class="avail"><small>Disponível para saque</small><b>${fmt2(F.saldo)}</b></div>${btn('Comprar fichas', 'pri', 'm', 'data-a="buy"')}${me()}`;
+  const right = page() === 'fichas' ? me() : `<div class="avail"><small>Disponível para saque</small><b>${fmt2(F.saldo)}</b></div>${btn('Comprar fichas', 'pri', 's', 'data-a="buy"')}${me()}`;
   return `<div class="ptitle ${mob ? 'mob' : ''}"><div class="tx"><h1>${t}</h1><small>${sub}</small></div><div class="r">${right}</div></div>`;
 }
 

@@ -76,18 +76,22 @@ svg{display:block}
 .fid.ready{flex-direction:row;align-items:center;gap:8px}
 .fid .ic{width:28px;height:28px;flex:none}
 .fid .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left}
-.fid .t b{font:400 14px/1.3 var(--f-ui);color:var(--text-default)}
-.fid .t small{font:500 10px/1.2 var(--f-ui);color:var(--text-muted)}
+.fid .t b{font:400 14px/1.3 var(--f-ui);color:var(--text-default);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fid .t small{font:500 10px/1.2 var(--f-ui);color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fid .v{font:400 14px/1 var(--f-ui);font-variant-numeric:tabular-nums}
 .fid .row{display:flex;align-items:center;gap:8px;width:100%}
 .fid .chev{width:20px;height:20px;display:grid;place-items:center;flex:none}
 .fid .chev svg{width:10px;height:10px;fill:var(--text-muted);transform:rotate(90deg);transition:transform .2s}
 .fid.open{border-radius:16px;padding:8px 12px 12px 8px} .fid.open .chev svg{transform:rotate(-90deg)}
 .fid .more{display:flex;flex-direction:column;gap:12px}
-.fid .wk{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:12px;background:var(--bga-default-50);box-shadow:inset 0 0 0 1px var(--border-muted)}
-.fid .wk small{font:500 12px/1.2 var(--f-ui);color:var(--text-muted)}
-.fid .wk b{font:700 20px/1.2 var(--f-display);color:var(--text-prize);font-variant-numeric:tabular-nums}
-.fid p{margin:0;font:400 12px/1.5 var(--f-ui);color:var(--text-muted)}
+/* Juntando nesta semana (Figma Fidelidade FI02): moedas 32 + rótulo 8 + valor 16; sem valor ainda = travessão */
+.fid .wk{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--bga-default-50);box-shadow:inset 0 0 0 1px var(--border-muted)}
+.fid .wk .ic{width:32px;height:32px}
+.fid .wk span{display:flex;flex-direction:column;gap:2px}
+.fid .wk small{font:500 8px/1 var(--f-ui);color:var(--text-muted)}
+.fid .wk b{font:600 16px/1.2 var(--f-ui);color:var(--text-default);font-variant-numeric:tabular-nums}
+.fid .wk b.on{color:var(--text-prize)}
+.fid p{margin:0;font:500 10px/1.4 var(--f-ui);color:var(--text-muted)}
 .fid .kv{font-size:12px}
 .hbell{position:relative;width:36px;height:36px;border-radius:18px;background:var(--bga-strong-50);box-shadow:inset 0 0 0 1px var(--border-muted);display:grid;place-items:center;flex:none}
 .hbell .ic{width:28px;height:28px}
@@ -106,6 +110,21 @@ svg{display:block}
 .hav.empty .av0{position:absolute;inset:4.5%;width:91%;height:91%}
 .hav.empty .add{position:absolute;left:63.6%;top:63.6%;width:27.3%;height:27.3%;border-radius:50%;background:var(--plus-bg);box-shadow:0 0 0 1.2px var(--bg-subtle);display:grid;place-items:center}
 .hav.empty .add svg{width:58%;height:58%;fill:var(--plus-icon)}
+
+/* ---------- header-avatar-patente (foto no hexágono + moldura da patente + plaquinha do nível) ---------- */
+.pav{position:relative;display:inline-block;flex:none;vertical-align:top}
+.pav .hx{position:absolute;-webkit-clip-path:url(#hexclip);clip-path:url(#hexclip);background:var(--bg-raised)}
+.pav .hx img{display:block;width:100%;height:100%;object-fit:cover;object-position:center top}
+.pav .hx .av0{position:absolute;inset:14%;width:72%;height:72%}
+.pav .mf{position:absolute;left:0;top:0;max-width:none;pointer-events:none}
+.pav .pl{position:absolute;display:grid;place-items:center}
+.pav .pl img{position:absolute;left:-2.8%;top:-4.2%;width:105.6%;height:116.7%;max-width:none}
+.pav .pl b{position:relative;font:600 1em/1.2 var(--f-display);background:linear-gradient(180deg,var(--n1) 18%,var(--n2) 92%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px .5px var(--n3))}
+.pav .pl.iniciante{--n1:#f4f6f9;--n2:#9ba5b1;--n3:#000000b3}
+.pav .pl.bronze{--n1:#ffdcb6;--n2:#c4733b;--n3:#280e00bf}
+.pav .pl.prata{--n1:#ffffff;--n2:#aebbc8;--n3:#000000b3}
+.pav .pl.ouro{--n1:#fff4b8;--n2:#f29a00;--n3:#321900bf}
+.pav .pl.platina{--n1:#ffffff;--n2:#dcfbf6;--n3:#004640bf}
 
 /* ---------- avatar circular (avatar-estrela-games) ---------- */
 .av{position:relative;display:inline-block;vertical-align:middle;flex:none;width:var(--s,48px);height:var(--s,48px);border-radius:50%;background:linear-gradient(180deg,var(--surface-elevated-top),var(--surface-elevated-bottom));box-shadow:inset 0 0 0 var(--bw,2px) #ffffff29}

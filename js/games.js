@@ -294,7 +294,7 @@ function renderPote() {
   el.innerHTML = (G.variant === 'Paulista' && G.vira ? `<div style="position:absolute;left:-10px;top:30px;transform:rotate(90deg)">${cardHTML(G.vira, 'S')}</div>` : '') + [0, 1, 2].map(k => `<div style="position:absolute;left:${k * 4}px;top:${8 - k * 4}px">${cardHTML(null, 'S', true)}</div>`).join('') + `<span class="pill cnt">${G.deckLeft != null ? G.deckLeft : 28}</span>`;
 }
 function buildBoard() {
-  const b = $('#board');
+  const b = $('#board'); b.dataset.g = 'truco';
   b.innerHTML = `<div class="mesa" id="mesaBg"></div>
     <div class="seq" id="seq"></div>
     <div class="pote" id="pote" style="left:276px;top:122px"></div>
@@ -873,7 +873,7 @@ function pifSort() {
 
 /* ---------- PIF-PAF RENDER ---------- */
 function buildPifBoard() {
-  const b = $('#board');
+  const b = $('#board'); b.dataset.g = 'pif';
   b.innerHTML = `<div class="mesa" id="mesaBg" style="background-image:url(${A}mesa/${capsuleMesa('roxa')}.webp)"></div>
     <div id="pfFan"></div><div id="seats"></div>
     <div class="tmsg" id="pfMsg"><span class="su">${SUITS.map(s => `<svg style="fill:${RED(s) ? '#e5484d' : '#fff'}"><use href="#s-${s}"/></svg>`).join('')}</span><span class="tx" id="pfMsgTx"></span></div>
@@ -928,7 +928,7 @@ function pifSeatHTML(p) {
 function renderPifSeats() { $('#seats').innerHTML = pifSeatHTML(1) + pifSeatHTML(0); renderPifFan(); if (PF.phase === 'draw' || PF.phase === 'discard') markTurn(PF.turn); }
 function renderPifFan() {
   const n = PF.hands[1].length; let out = '';
-  for (let k = 0; k < n; k++) { const t = n > 1 ? k / (n - 1) - .5 : 0; out += `<div style="position:absolute;left:${Math.round(171.5 + t * Math.min(96, n * 10))}px;top:${Math.round(118 + t * t * 20)}px;transform:rotate(${(t * 28).toFixed(1)}deg)">${cardHTML(null, 'XS', true)}</div>`; }
+  for (let k = 0; k < n; k++) { const t = n > 1 ? k / (n - 1) - .5 : 0; out += `<div style="position:absolute;left:${Math.round(171.5 + t * Math.min(96, n * 10))}px;top:${Math.round(118 + t * t * 20)}px;transform:rotate(${(t * 28).toFixed(1)}deg);--fk:${(k - (n - 1) / 2).toFixed(1)}">${cardHTML(null, 'XS', true)}</div>`; }
   $('#pfFan').innerHTML = out;
 }
 function pifMsg(t) { const e = $('#pfMsgTx'); if (e) e.textContent = t; }
@@ -952,7 +952,7 @@ function handLayout(n, groups, sel) {
       if (i > a && gaps.has(i)) x += GAP;
       if (open.has(i)) x += ex;
       const u = m > 1 ? (i - a) / (m - 1) - .5 : 0;
-      out[i] = {x: Math.round(x), y: baseY + Math.round(u * u * 40), a: +(u * 14).toFixed(2), row: ri, rows: rows.length};
+      out[i] = {x: Math.round(x), y: baseY + Math.round(u * u * 40), a: +(u * 14).toFixed(2), row: ri, rows: rows.length, k: (i - a) - (m - 1) / 2};
       x += d;
     }
   });
@@ -966,7 +966,7 @@ function drawHand(h, pos, isSel, onTap, dim) {
     if (!el) { el = document.createElement('button'); el.className = 'pcard enter'; el.dataset.id = c.id; el.setAttribute('aria-label', `${c.r} de ${({P: 'paus', C: 'copas', E: 'espadas', O: 'ouros'})[c.s]}`); el.innerHTML = cardHTML(c, 'L'); el.onclick = () => onTap(c.id); layer.appendChild(el); setTimeout(() => el.classList.remove('enter'), 320); }
     const p = pos[i], sel = isSel(c.id);
     el.style.left = p.x + 'px'; el.style.top = (p.y - (sel ? 28 : 0)) + 'px';
-    el.style.transform = `rotate(${p.a}deg)`; el.style.zIndex = sel ? 200 : 10 + p.row * 40 + i;
+    el.style.transform = `rotate(${p.a}deg)`; el.style.setProperty('--hk', p.k); el.style.zIndex = sel ? 200 : 10 + p.row * 40 + i;
     el.classList.toggle('sel', sel); el.classList.toggle('dim', !!dim);
     keep.add(String(c.id));
   });
@@ -981,7 +981,7 @@ function handTagsHTML(pos, items) {
     const y = Math.min(...it.idx.map(i => pos[i].y)) - (pos[0].rows > 1 && row === 1 ? 10 : 22);
     const w = it.txt.length * 6 + 16, x1 = x - w / 2, x2 = x + w / 2;
     if (placed.some(q => Math.abs(q.y - y) < 14 && x1 < q.x2 + 4 && x2 > q.x1 - 4)) continue;
-    placed.push({x1, x2, y}); out.push(`<span class="ptag ${it.cls}" style="left:${Math.round(x)}px;top:${y}px">${it.txt}</span>`);
+    placed.push({x1, x2, y}); out.push(`<span class="ptag ${it.cls}" style="left:${Math.round(x)}px;top:${y}px;--hk:${(it.idx.reduce((s, i) => s + pos[i].k, 0) / it.idx.length).toFixed(2)}">${it.txt}</span>`);
   }
   return out.join('');
 }
@@ -1034,10 +1034,10 @@ function renderPifMelds() {
   const width = () => ms.reduce((s, m) => s + 48 + off * (m.cards.length - 1), 0) + gap * (ms.length - 1);
   while (width() > 351 && off > 12) off -= 2;
   let x = Math.round((375 - width()) / 2), out = '';
-  ms.forEach(m => {
-    const w = 48 + off * (m.cards.length - 1);
-    m.cards.forEach((c, ci) => { out += `<div class="meld" style="left:${x + ci * off}px;top:252px;animation-delay:${(ci * .04).toFixed(2)}s">${cardHTML(c, 'M')}</div>`; });
-    out += `<span class="ptag ok" style="left:${Math.round(x + w / 2)}px;top:328px">${m.kind === 'seq' ? 'Sequência' : 'Trinca'}</span>`;
+  ms.forEach((m, mi) => {
+    const w = 48 + off * (m.cards.length - 1), mk = (mi - (ms.length - 1) / 2).toFixed(1);
+    m.cards.forEach((c, ci) => { out += `<div class="meld" style="left:${x + ci * off}px;top:252px;animation-delay:${(ci * .04).toFixed(2)}s;--mk:${mk};--ck:${(ci - (m.cards.length - 1) / 2).toFixed(1)}">${cardHTML(c, 'M')}</div>`; });
+    out += `<span class="ptag ok" style="left:${Math.round(x + w / 2)}px;top:328px;--mk:${mk}">${m.kind === 'seq' ? 'Sequência' : 'Trinca'}</span>`;
     x += w + gap;
   });
   el.innerHTML = out;
@@ -1363,7 +1363,7 @@ function buSort() {
 /* ---------- BURACO RENDER ---------- */
 const BU_SEAT = {0: {x: 151.5, y: 529}, 1: {x: 301, y: 244}, 2: {x: 152, y: 4}, 3: {x: 2, y: 244}};
 function buildBuBoard() {
-  const b = $('#board');
+  const b = $('#board'); b.dataset.g = 'buraco';
   b.innerHTML = `<div class="mesa" id="mesaBg" style="background-image:url(${A}mesa/${capsuleMesa('verde')}.webp)"></div>
     <div id="buFans"></div><div id="seats"></div>
     <span class="tagp" style="left:89px;top:27px">Parceira</span>
@@ -1414,8 +1414,8 @@ function renderBuSeats() {
       <div class="avbox"><svg class="ring" viewBox="0 0 84 84"><circle class="tr" cx="42" cy="42" r="40"/><circle class="pg" cx="42" cy="42" r="40" stroke-dasharray="${RING_C}" stroke-dashoffset="0"/></svg>${hex(P.crew, P.g, 56, 60)}<span class="pill secs" id="secs${p}">30s</span></div>
       <span class="nick">${P.name}</span>${p === 0 ? '<span class="stag" id="suaVez" hidden>Sua vez</span>' : ''}<span class="bubble" id="bub${p}"></span></div>`;
   }).join('');
-  const fan = (x, y, r0, n) => [0, 1, 2].map(k => `<div style="position:absolute;left:${x + 7 * k}px;top:${y + k}px;transform:rotate(${r0 - 5 * k}deg)">${cardHTML(null, 'XS', true)}</div>`).join('') + `<span class="pill cnt" style="position:absolute;left:${x + 22}px;top:${y + 40}px;padding:1px 6px">${n}</span>`;
-  $('#buFans').innerHTML = fan(223, 20, -8, BU.hands[2].length) + fan(21, 198, -16, BU.hands[3].length) + fan(312, 198, -16, BU.hands[1].length);
+  const fan = (p, x, y, r0, n) => `<div class="bufan" data-p="${p}">` + [0, 1, 2].map(k => `<div style="position:absolute;left:${x + 7 * k}px;top:${y + k}px;transform:rotate(${r0 - 5 * k}deg)">${cardHTML(null, 'XS', true)}</div>`).join('') + `<span class="pill cnt" style="position:absolute;left:${x + 22}px;top:${y + 40}px;padding:1px 6px">${n}</span></div>`;
+  $('#buFans').innerHTML = fan(2, 223, 20, -8, BU.hands[2].length) + fan(3, 21, 198, -16, BU.hands[3].length) + fan(1, 312, 198, -16, BU.hands[1].length);
   if (BU.phase === 'draw' || BU.phase === 'play') markTurn(BU.turn);
 }
 function buMsg(t) { const e = $('#buMsgTx'); if (e) e.textContent = t; }
@@ -1473,15 +1473,17 @@ function renderBuRows(act) {
     for (; lvl < 3; lvl++) { total = js.reduce((s, j) => s + wOf(j, lvl), 0) + 8 * (js.length - 1); if (total <= x1 - x0) break; }
     if (lvl === 3) { lvl = 2; total = js.reduce((s, j) => s + wOf(j, 2), 0) + 8 * (js.length - 1); }
     const k = Math.min(1, (x1 - x0) / total), left = Math.round(188 - total * k / 2);
-    let x = 0, inner = '';
+    const DS = 26 / 11, wD = j => wOf(j, lvl) === 32 ? 32 : 32 + (wOf(j, lvl) - 32) * DS;
+    const totD = js.reduce((s, j) => s + wD(j), 0) + 64 * (js.length - 1), ft = totD > 500 ? Math.max(0, (500 - total) / (totD - total)) : 1, f = v => (v * ft / 200).toFixed(4);
+    let x = 0, xD = 0, inner = '';
     for (const j of js) {
       const w = wOf(j, lvl), can = isCanastra(j), collapse = lvl >= 2 && can, off = can ? (lvl ? 4 : 6) : (lvl ? 7 : 11);
-      const cs = collapse ? [j.cards[j.cards.length - 1]] : j.cards;
+      const cs = collapse ? [j.cards[j.cards.length - 1]] : j.cards, dw = wD(j) - w, dx = (xD - totD / 2) - (x - total / 2);
       const target = act && act.k === 'encaixar' && act.on && act.j === j.id && t === 0;
-      inner += `<div class="bjogo ${t === 0 ? 'mine' : ''} ${target ? 'target' : ''}" data-jid="${j.id}" style="left:${x}px;width:${w}px">${cs.map((c, ci) => `<div class="card-at" style="left:${ci * off}px">${cardHTML(c, 'XS')}</div>`).join('')}${collapse ? `<span class="pill bbadge">${j.cards.length}</span>` : ''}${can ? `<span class="ptag gold" style="left:${w / 2}px;top:${t === 1 ? 46 : 48}px">${j.wild ? 'Canastra suja' : 'Canastra limpa'}</span>` : j.id === BU.newJogoId && t === 0 ? `<span class="ptag info" style="left:${w / 2}px;top:48px">Novo</span>` : ''}</div>`;
-      x += w + 8;
+      inner += `<div class="bjogo ${t === 0 ? 'mine' : ''} ${target ? 'target' : ''}" data-jid="${j.id}" style="left:calc(${x}px + var(--sp) * ${f(dx)});width:calc(${w}px + var(--sp) * ${f(dw)})">${cs.map((c, ci) => `<div class="card-at" style="left:calc(${ci * off}px + var(--sp) * ${f(ci * off * (DS - 1))})">${cardHTML(c, 'XS')}</div>`).join('')}${collapse ? `<span class="pill bbadge">${j.cards.length}</span>` : ''}${can ? `<span class="ptag gold" style="left:calc(${w / 2}px + var(--sp) * ${f(dw / 2)});top:${t === 1 ? 46 : 48}px">${j.wild ? 'Canastra suja' : 'Canastra limpa'}</span>` : j.id === BU.newJogoId && t === 0 ? `<span class="ptag info" style="left:${w / 2}px;top:48px">Novo</span>` : ''}</div>`;
+      x += w + 8; xD += wD(j) + 64;
     }
-    out.push(`<div class="brow" style="top:${y}px"><span class="ptag neutral" style="left:${Math.max(24, left - 26)}px;top:13px">${t === 0 ? 'Nós' : 'Eles'}</span><div class="in" style="left:${left}px;width:${total}px;transform:scale(${k.toFixed(3)})">${inner}</div></div>`);
+    out.push(`<div class="brow" style="top:${y}px"><span class="ptag neutral" style="left:calc(${Math.max(24, left - 26)}px + var(--sp) * ${f((total - totD) / 2 - 62)});top:13px">${t === 0 ? 'Nós' : 'Eles'}</span><div class="in" style="left:${left}px;width:${total}px;transform:scale(${k.toFixed(3)})">${inner}</div></div>`);
   }
   $('#buRows').innerHTML = out.join('');
 }
@@ -1675,6 +1677,10 @@ const PK_BET2 = [[188, 326], [188, 136]];
 const PK_BET6 = [[188, 340], [80, 318], [120, 196], [188, 124], [256, 196], [296, 318]];
 const PK_DEAL2 = [[238, 410], [232, 76]];
 const PK_DEAL6 = [[238, 410], [56, 300], [92, 96], [214, 10], [262, 96], [300, 228]];
+// desktop (mesa larga, Figma PKI01–PKI11): quanto cada peça anda, em fração de --sp (x) e em px (y). No celular --sp não existe e nada se mexe.
+const PK_DK2 = {seat: [[0, 24], [0, 8]], bet: [[0, 0], [0, 8]], deal: [[.36, -3], [.33, 13]]};
+const PK_DK6 = {seat: [[0, 24], [-1, 12], [-.82, 12], [0, 12], [.82, 12], [1, 12]], bet: [[0, 0], [-.73, 1], [-.46, 3], [0, 3], [.46, 3], [.73, 1]], deal: [[.36, -3], [-.8, 0], [-.72, 12], [.1, 12], [.72, 12], [.8, 12]]};
+const pkdx = (x, y) => `--px:${+x.toFixed(4)};--py:${y}px`;
 const pkv = c => c.r === 'A' ? 14 : c.r === 'K' ? 13 : c.r === 'Q' ? 12 : c.r === 'J' ? 11 : +c.r;
 const fmtc = v => Math.round(v).toLocaleString('pt-BR');
 const pkRankName = (v, pl) => ({14: pl ? 'Ases' : 'Ás', 13: pl ? 'Reis' : 'Rei', 12: pl ? 'Damas' : 'Dama', 11: pl ? 'Valetes' : 'Valete'})[v] || String(v);
@@ -1941,16 +1947,16 @@ function pkBotAct(i) {
 /* ---------- POKER RENDER ---------- */
 const pkCoin = () => `<img src="${A}icons/coins.webp" alt="">`;
 function pkSeatHTML(i) {
-  const P = PK.players[i], s = (PK.six ? PK_SEAT6 : PK_SEAT2)[i], small = PK.six && i > 0;
-  return `<div class="seat ${small ? 'm' : ''} ${s.y < 60 ? 'top' : ''}" id="seat${i}" style="left:${s.x}px;top:${s.y}px">
+  const P = PK.players[i], s = (PK.six ? PK_SEAT6 : PK_SEAT2)[i], small = PK.six && i > 0, d = (PK.six ? PK_DK6 : PK_DK2).seat[i];
+  return `<div class="seat pkx ${small ? 'm' : ''} ${s.y < 60 ? 'top' : ''}" id="seat${i}" style="left:${s.x}px;top:${s.y}px;${pkdx(...d)}">
     <div class="avbox"><svg class="ring" viewBox="0 0 84 84"><circle class="tr" cx="42" cy="42" r="40"/><circle class="pg" cx="42" cy="42" r="40" stroke-dasharray="${RING_C}" stroke-dashoffset="0"/></svg>${hex(P.crew, P.g, 56, 60)}<span class="pill secs" id="secs${i}">20s</span></div>
     <span class="nick">${i === 0 ? 'Você' : P.name}</span>${i === 0 ? '<span class="stag" id="suaVez" hidden>Sua vez</span>' : `<span class="pill pkst" id="pkst${i}"></span>`}<span class="bubble" id="bub${i}"></span></div>`;
 }
 function buildPkBoard() {
-  const b = $('#board');
+  const b = $('#board'); b.dataset.g = 'poker';
   b.innerHTML = `<div class="mesa" id="mesaBg" style="background-image:url(${A}mesa/${capsuleMesa('verde')}.webp)"></div>
     <div id="pkOpp"></div><div id="seats">${PK.players.map((_, i) => pkSeatHTML(i)).join('')}</div>
-    <div class="pkpot" id="pkPot"></div><div id="pkBoard"></div><div id="pkBets"></div><div class="pkdealer" id="pkDealer">D</div>
+    <div class="pkpot" id="pkPot"></div><div id="pkBoard"></div><div id="pkBets"></div><div class="pkdealer pkx" id="pkDealer">D</div>
     <div class="tmsg" id="pkMsg" style="top:312px" hidden><span class="su">${SUITS.map(s => `<svg style="fill:${RED(s) ? '#e5484d' : '#fff'}"><use href="#s-${s}"/></svg>`).join('')}</span><span class="tx" id="pkMsgTx"></span></div>
     <div id="pkHole"></div><div class="hint" id="pkHint" hidden><span class="pill" id="pkHintTx"></span></div>
     <div class="pkacts" id="pkActs"></div><div class="pkraise" id="pkRaise" hidden></div>
@@ -2005,7 +2011,7 @@ function renderPkRaise() {
 function renderPk(pop) {
   if (!PK) return;
   const P = PK.players, six = PK.six, me = P[0], S = PK.show, five = S && S.five ? S.five : [];
-  const seats = six ? PK_SEAT6 : PK_SEAT2, bets = six ? PK_BET6 : PK_BET2;
+  const seats = six ? PK_SEAT6 : PK_SEAT2, bets = six ? PK_BET6 : PK_BET2, DK = six ? PK_DK6 : PK_DK2;
   // seats: stack / Desistiu / All-in
   P.forEach((p, i) => {
     const s = $('#seat' + i); if (!s) return;
@@ -2014,25 +2020,25 @@ function renderPk(pop) {
     if (st) { st.hidden = !six || (S && !p.folded && !p.out && S.five.length); st.textContent = p.out ? 'Eliminado' : p.folded ? 'Desistiu' : p.allin ? 'All-in' : fmtc(p.stack); st.classList.toggle('allin', p.allin && !p.folded && !p.out); }
   });
   const sv = $('#suaVez'); if (sv) sv.hidden = !(PK.phase === 'act' && PK.toAct === 0);
-  const dp = (six ? PK_DEAL6 : PK_DEAL2)[PK.dealer]; Object.assign($('#pkDealer').style, {left: dp[0] + 'px', top: dp[1] + 'px'});
+  const dp = (six ? PK_DEAL6 : PK_DEAL2)[PK.dealer], dd = DK.deal[PK.dealer]; Object.assign($('#pkDealer').style, {left: dp[0] + 'px', top: dp[1] + 'px'}); $('#pkDealer').style.setProperty('--px', dd[0]); $('#pkDealer').style.setProperty('--py', dd[1] + 'px');
   const pot = pkPot();
   $('#pkPot').innerHTML = pot ? `<span class="l">Pote</span><span class="chip big">${pkCoin()}${fmtc(pot)}</span>` : '';
-  $('#pkBets').innerHTML = P.map((p, i) => p.bet ? `<span class="pkbet chip" style="left:${bets[i][0]}px;top:${bets[i][1]}px">${pkCoin()}${fmtc(p.bet)}</span>` : '').join('');
+  $('#pkBets').innerHTML = P.map((p, i) => p.bet ? `<span class="pkbet chip pkx" style="left:${bets[i][0]}px;top:${bets[i][1]}px;${pkdx(...DK.bet[i])}">${pkCoin()}${fmtc(p.bet)}</span>` : '').join('');
   const nNew = PK.street === 'flop' ? 3 : 1;
-  $('#pkBoard').innerHTML = [0, 1, 2, 3, 4].map(k => { const c = PK.board[k], x = 56 + k * 54; return c ? `<div class="pkc ${pop && k >= PK.board.length - nNew ? 'pop' : ''} ${five.includes(c) ? 'win' : ''}" style="left:${x}px;top:222px">${cardHTML(c, 'M')}</div>` : `<span class="pkslot" style="left:${x}px;top:222px"></span>`; }).join('');
+  $('#pkBoard').innerHTML = [0, 1, 2, 3, 4].map(k => { const c = PK.board[k], x = 56 + k * 54, v = pkdx((k - 2) * .3635, 5); return c ? `<div class="pkc pkx ${pop && k >= PK.board.length - nNew ? 'pop' : ''} ${five.includes(c) ? 'win' : ''}" style="left:${x}px;top:222px;${v}">${cardHTML(c, 'M')}</div>` : `<span class="pkslot pkx" style="left:${x}px;top:222px;${v}"></span>`; }).join('');
   // opponents' cards: backs while in the hand, face up at the showdown
   let opp = '';
   P.forEach((p, i) => {
     if (!i || p.out || p.folded) return;
-    const s = seats[i], showUp = S && S.five.length;
+    const s = seats[i], showUp = S && S.five.length, d = DK.seat[i];
     if (!six) {
-      opp += showUp ? p.hole.map((c, k) => `<div class="pkc ${five.includes(c) ? 'win' : ''}" style="left:${k ? 268 : 228}px;top:${k ? 26 : 22}px;transform:rotate(${k ? -6 : 8}deg)">${cardHTML(c, 'M')}</div>`).join('')
-        : [0, 1].map(k => `<div class="pkc" style="left:${222 + k * 14}px;top:${24 + k * 2}px;transform:rotate(${k ? -6 : 8}deg)">${cardHTML(null, 'XS', true)}</div>`).join('');
-    } else if (showUp) opp += p.hole.map((c, k) => `<div class="pkc ${five.includes(c) ? 'win' : ''}" style="left:${s.x - 4 + k * 26}px;top:${s.y + 58}px">${cardHTML(c, 'S')}</div>`).join('');
-    else if (i >= 2 && i <= 4) opp += [0, 1].map(k => `<div class="pkc" style="left:${s.x + 46 + k * 10}px;top:${s.y + 10 + k * 2}px;transform:rotate(${k ? -6 : 8}deg)">${cardHTML(null, 'XS', true)}</div>`).join('');
+      opp += showUp ? p.hole.map((c, k) => `<div class="pkc pkx ${five.includes(c) ? 'win' : ''}" style="left:${k ? 268 : 228}px;top:${k ? 26 : 22}px;transform:rotate(${k ? -6 : 8}deg);${pkdx(k ? .735 : .41, 10)}">${cardHTML(c, 'M')}</div>`).join('')
+        : [0, 1].map(k => `<div class="pkc pkx" style="left:${222 + k * 14}px;top:${24 + k * 2}px;transform:rotate(${k ? -6 : 8}deg);${pkdx(k ? .45 : .32, 13)}">${cardHTML(null, 'XS', true)}</div>`).join('');
+    } else if (showUp) opp += p.hole.map((c, k) => `<div class="pkc pkx ${five.includes(c) ? 'win' : ''}" style="left:${s.x - 4 + k * 26}px;top:${s.y + 58}px;${pkdx(...d)}">${cardHTML(c, 'S')}</div>`).join('');
+    else if (i >= 2 && i <= 4) opp += [0, 1].map(k => `<div class="pkc pkx" style="left:${s.x + 46 + k * 10}px;top:${s.y + 10 + k * 2}px;transform:rotate(${k ? -6 : 8}deg);${pkdx(d[0] + .1, d[1])}">${cardHTML(null, 'XS', true)}</div>`).join('');
   });
   $('#pkOpp').innerHTML = opp;
-  $('#pkHole').innerHTML = me.out ? '' : me.hole.map((c, k) => `<div class="pkc hole ${five.includes(c) ? 'win' : ''} ${me.folded ? 'dim' : ''}" style="left:${k ? 184 : 128}px;top:508px;transform:rotate(${k ? -6 : 6}deg)">${cardHTML(c, 'L')}</div>`).join('');
+  $('#pkHole').innerHTML = me.out ? '' : me.hole.map((c, k) => `<div class="pkc hole pkx ${five.includes(c) ? 'win' : ''} ${me.folded ? 'dim' : ''}" style="left:${k ? 184 : 128}px;top:508px;transform:rotate(${k ? -6 : 6}deg);${pkdx(k ? .22 : -.22, -4)}">${cardHTML(c, 'L')}</div>`).join('');
   // hint: what you have
   const hb = $('#pkHint'), mine = me.hole.length ? (PK.board.length ? pkBest([...me.hole, ...PK.board]) : null) : null;
   hb.hidden = me.out || !me.hole.length;

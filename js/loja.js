@@ -94,19 +94,18 @@ function famCardS(id) {
     <span class="tx"><b>${famName(id)}</b><small>${free ? `Comum grátis · ${n} classes` : n === 4 ? '4 classes · com a Lendária' : `${n} classes`}</small></span></div>`;
 }
 const LOJA_CATS = [['skins', 'user', 'Skins'], ['baralhos', 'truco', 'Baralhos'], ['molduras', 'crown', 'Molduras'], ['efeitos', 'fire', 'Efeitos'], ['ofertas', 'gift', 'Ofertas']];
+// partes da Loja: o celular monta em coluna, o computador em grupos largos (dkLoja, js/desk.js · Figma DCL01/DLI02)
+const lojaCats = () => LOJA_CATS.map(([k, i, l]) => `<button class="chip ${LOJA.cat === k ? 'on' : ''}" data-cat="${k}">${ic(i)}${l}</button>`).join('');
+const lojaDecks = () => `<div class="decks">${decksOwned().map(([k, l]) => `<div role="button" tabindex="0" class="deckc ${ST.deck === k ? 'on' : ''}" data-deck="${k}"><span class="dk">${deckBack(k, 'L')}</span><b>${l}</b>${ST.deck === k ? tag('Ativo', 'success') : tag('Seu', 'neutral')}</div>`).join('')}</div>`;
+// destaques em carrossel · famílias da página Skins (nome da família no card) · Em breve
+const lojaCar = () => `<div class="carw"><div class="hscroll car" id="lojaCar">${LOJA_CAR.filter(c => PACKS[c.id]).map(carCard).join('')}</div><div class="dots">${LOJA_CAR.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div></div>`;
+const lojaGrid = () => `<div class="pgrid">${LOJA_GRID.map(famCardS).join('')}${[0, 1, 2].map(k => soonCard('Novos personagens', k)).join('')}</div>`;
 SCREENS.loja = {cls: 'loja', render: () => {
-  const cats = `<div class="hscroll chips">${LOJA_CATS.map(([k, i, l]) => `<button class="chip ${LOJA.cat === k ? 'on' : ''}" data-cat="${k}">${ic(i)}${l}</button>`).join('')}</div>`;
-  let body;
-  if (LOJA.cat === 'baralhos') {
-    body = `<div class="packs">${stitle('Baralhos', 'Ative o verso que quiser · vale em todos os jogos')}
-      <div class="decks">${decksOwned().map(([k, l]) => `<div role="button" tabindex="0" class="deckc ${ST.deck === k ? 'on' : ''}" data-deck="${k}"><span class="dk">${deckBack(k, 'L')}</span><b>${l}</b>${ST.deck === k ? tag('Ativo', 'success') : tag('Seu', 'neutral')}</div>`).join('')}</div></div>`;
-  } else {
-    // destaques em carrossel · famílias da página Skins (nome da família no card) · Em breve
-    body = `<div class="carw"><div class="hscroll car" id="lojaCar">${LOJA_CAR.filter(c => PACKS[c.id]).map(carCard).join('')}</div><div class="dots">${LOJA_CAR.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div></div>
-      <div class="packs">${stitle('Pacotes de skins', 'Cada família em 3 classes: Comum, Rara e Mística')}
-        <div class="pgrid">${LOJA_GRID.map(famCardS).join('')}${[0, 1, 2].map(k => soonCard('Novos personagens', k)).join('')}</div>
+  if (DK.on) return dkLoja(); // computador: Loja larga do desktop v2 (Figma DCL01 / DLI02), js/desk.js
+  const cats = `<div class="hscroll chips">${lojaCats()}</div>`;
+  const body = LOJA.cat === 'baralhos' ? `<div class="packs">${stitle('Baralhos', 'Ative o verso que quiser · vale em todos os jogos')}${lojaDecks()}</div>`
+    : `${lojaCar()}<div class="packs">${stitle('Pacotes de skins', 'Cada família em 3 classes: Comum, Rara e Mística')}${lojaGrid()}
         <p class="note">Cada classe vale para a família toda (Ele e Ela). Já tem uma classe? Para subir, você paga só a diferença.</p></div>`;
-  }
   return `<div class="pg-top">${header()}${ptop('Loja', null, 'home')}</div><div class="scroll"><div class="content">${cats}${body}</div></div>`;
 }, after: () => {
   const c = $('#lojaCar'); if (!c || !c.firstElementChild) return;
@@ -200,7 +199,7 @@ function warmPack(id) {
   list.forEach(([c, g]) => { const t = famOn(id) ? tierOf(c, PICK.l) : undefined; new Image().src = stagePoster(c, g, t); fetch(stageVid(c, g, t)).catch(() => {}); });
 }
 // classes + o que vem + Comparar | Comprar (ou Subir para X, ou Embarcar quando a classe já é sua)
-function famBody(crew) {
+function famBody(crew, dk) {
   const id = PICK.pack, p = PACKS[id], n = nCls(id), l = PICK.l, o = ownLvl(id);
   const duo = crew.slice(0, 2);
   const pair = k => `<span class="pr2${duo.length < 2 ? ' one' : ''}">${duo.map(([c, g]) => `<span><img src="${photo(c, g, tierOf(c, k))}" alt=""></span>`).join('')}</span>`;
@@ -210,14 +209,15 @@ function famBody(crew) {
   };
   const lab = o >= 0 && o < n - 1 ? `Você já tem a ${CLS[o].n} · paga só a diferença` : `Escolha a classe · vale para ${p.incl}`;
   const tiles = benOf(id).map(b => { const on = b.min <= l; return `<div class="btile${on ? '' : ' off'}">${ic(b.i)}<b>${b.n}</b><small>${on ? b.v(l) : 'na ' + CLS[b.min].n}</small></div>`; }).join('');
-  const cta = l <= o ? btn('Embarcar', 'pri', 'l', 'data-a="embark"') : o >= 0 ? btn(`Subir para ${CLS[l].n}`, 'pri', 'l', `data-a="buyCls:${id}:${l}"`) : btn(`Comprar · ${fmt2(CLS[l].p)}`, 'pri', 'l', `data-a="buyCls:${id}:${l}"`);
+  const cta = l <= o ? btn('Embarcar', 'pri', 'l', 'data-a="embark"') : o >= 0 ? btn(`Subir para ${CLS[l].n}${dk ? ' · ' + fmt2(clsPrice(id, l)) : ''}`, 'pri', 'l', `data-a="buyCls:${id}:${l}"`) : btn(`Comprar${dk ? ' ' + CLS[l].n : ''} · ${fmt2(CLS[l].p)}`, 'pri', 'l', `data-a="buyCls:${id}:${l}"`);
   return `<p class="clab">${lab}</p>
       <div class="clsr n${n}">${Array.from({length: n}, (_, k) => opt(k)).join('')}</div>
       <div class="ovem"><b>O que vem na ${CLS[l].n}</b><small>${ovSub(id, l)}</small></div>
       <div class="tiles">${tiles}</div>
-      <div class="acts">${btn('Comparar', 'sec', 'l', 'data-a="famCompare"', 'cmpb')}${cta}</div>`;
+      ${dk ? `<div class="acts col">${cta}${btn('Comparar classes', 'sec', 'l', 'data-a="famCompare"')}</div>` : `<div class="acts">${btn('Comparar', 'sec', 'l', 'data-a="famCompare"', 'cmpb')}${cta}</div>`}`;
 }
 SCREENS.picker = {cls: 'picker-scr', render: () => {
+  if (DK.on && famOn(PICK.pack)) return dkPicker(); // computador: família da Loja larga (Figma DCL02/DCL07/DCL08), js/desk.js
   const p = PACKS[PICK.pack], estelar = PICK.pack === 'estelar', cc = crewColor(PICK.c, PICK.g);
   const crew = estelar ? p.roles.map(r => [r, PICK.g]) : p.solo ? p.roles.map(r => [r, 'ele']) : [[p.roles[0], 'ele'], [p.roles[0], 'ela']];
   const own = ST.owned[PICK.pack], pr = promoOf(PICK.pack), fam = famOn(PICK.pack), t = fam ? tierOf(PICK.c, PICK.l) : undefined;

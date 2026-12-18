@@ -5,6 +5,8 @@
 body.dk{--dkl:256px;--dkr:336px;--dkh:72px;--dk-gc:var(--game-truco);background:var(--bg-default)}
 body.dk.dk-rail{--dkl:88px;--dkr:0px}
 body.dk.dk-ob{--dkl:0px;--dkr:0px}
+body.dk.dk-nochat{--dkr:0px} /* Ajustes: página larga sem o chat (Figma AJI01) */
+body.dk.dk-nochat .dkr{display:none}
 
 /* ---------- coluna 9:16 ---------- */
 body.dk .stage-wrap{inset:var(--dkh) var(--dkr) 0 var(--dkl)}
@@ -37,7 +39,7 @@ body.dk .dkh{position:fixed;left:0;right:0;top:0;height:var(--dkh);z-index:100;d
 .dkh .hbuy{flex:none}
 /* dropdown do saldo no computador: cartão embaixo do saldo do header largo */
 .baldrop.dk{position:fixed;inset:0;top:0;z-index:90;background:transparent}
-.baldrop.dk .balp{position:fixed;width:360px;border-radius:16px;box-shadow:inset 0 0 0 1px var(--hl-subtle),0 16px 40px rgba(0,0,0,.5)}
+.baldrop.dk .balp{position:fixed;width:400px;border-radius:16px;box-shadow:inset 0 0 0 1px var(--hl-subtle),0 16px 40px rgba(0,0,0,.5)}
 .dkh .cpill.bonus{width:168px;padding-right:12px}
 .dkh .right{position:relative;flex:none;display:flex;align-items:center;gap:12px}
 .dkh .hbell{width:40px;height:40px;border-radius:20px}
@@ -80,19 +82,19 @@ body.dk-busy .dkl .it,body.dk-busy .dkh .mid,body.dk-busy .dkh .right,body.dk-bu
 /* ---------- chat ao vivo (lado direito) ---------- */
 body.dk .dkr{position:fixed;right:0;top:var(--dkh);bottom:0;width:var(--dkr);z-index:90;display:flex;flex-direction:column;background:var(--bg-subtle);box-shadow:inset 1px 0 0 var(--border-muted)}
 body.dk-rail .dkr,body.dk-ob .dkr{display:none}
-.dkr .dkc-h{flex:none;display:flex;align-items:center;gap:8px;padding:12px 12px 8px}
-.dkr .dkc-h .ic{width:24px;height:24px}
-.dkr .dkc-h .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.dkr .dkc-h b{font:600 14px/1.2 var(--f-display)}
-.dkr .dkc-h small{display:flex;align-items:center;gap:6px;font:500 12px/1.2 var(--f-ui);color:var(--text-muted)}
-.dkr .dkc-h small i{width:8px;height:8px;border-radius:50%;background:var(--sys-success);box-shadow:0 0 8px var(--glow-success);flex:none}
-.dkr .dkc-tabs{flex:none;display:flex;gap:4px;padding:0 12px 8px}
-.dkr .ctab{flex:1 1 0;min-width:0;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;border-radius:8px;background:var(--bga-strong-50);box-shadow:inset 0 0 0 1px var(--hl-subtle);font:500 10px/1 var(--f-ui);color:var(--text-on-color);transition:background .15s}
-.dkr .ctab .ic{width:20px;height:20px}
-.dkr .ctab span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dkr .ctab:hover{background:var(--bga-strong-75)}
-.dkr .ctab.on{background:var(--gc);box-shadow:none}
-.dkr .dkc-tabs[hidden]{display:none}
+.dkr .dkc-h,.chat .dkc-h{flex:none;display:flex;align-items:center;gap:8px;padding:12px 12px 8px}
+.dkr .dkc-h .ic,.chat .dkc-h .ic{width:24px;height:24px}
+.dkr .dkc-h .tx,.chat .dkc-h .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.dkr .dkc-h b,.chat .dkc-h b{font:600 14px/1.2 var(--f-display)}
+.dkr .dkc-h small,.chat .dkc-h small{display:flex;align-items:center;gap:6px;font:500 12px/1.2 var(--f-ui);color:var(--text-muted)}
+.dkr .dkc-h small i,.chat .dkc-h small i{width:8px;height:8px;border-radius:50%;background:var(--sys-success);box-shadow:0 0 8px var(--glow-success);flex:none}
+.dkr .dkc-tabs,.chat .dkc-tabs{flex:none;display:flex;gap:4px;padding:0 12px 8px}
+.dkr .ctab,.chat .ctab{flex:1 1 0;min-width:0;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;border-radius:8px;background:var(--bga-strong-50);box-shadow:inset 0 0 0 1px var(--hl-subtle);font:500 10px/1 var(--f-ui);color:var(--text-on-color);transition:background .15s}
+.dkr .ctab .ic,.chat .ctab .ic{width:20px;height:20px}
+.dkr .ctab span,.chat .ctab span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dkr .ctab:hover,.chat .ctab:hover{background:var(--bga-strong-75)}
+.dkr .ctab.on,.chat .ctab.on{background:var(--gc);box-shadow:none}
+.dkr .dkc-tabs[hidden],.chat .dkc-tabs[hidden]{display:none}
 .dkr .feed{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;padding:8px 0;scrollbar-width:none;box-shadow:inset 0 1px 0 var(--border-muted)}
 .dkr .feed::-webkit-scrollbar{display:none}
 .dkr .feed>*{flex-shrink:0}
@@ -173,15 +175,15 @@ body.dk-wide .bsheet{width:480px;max-height:calc(100% - 64px);padding-bottom:24p
 body.dk-wide .bsheet .handle{display:none}
 
 /* chat compacto do painel (DS chat-message / chat-card / chat-composer, aprovado 26/nov): avatar 24, texto 12, nick em negrito */
-.dkr .cmsg{gap:4px;padding:4px 12px}
-.dkr .cmsg .row{gap:6px}
-.dkr .cmsg .row>button{flex:none;width:40px;display:flex;justify-content:center}
-.dkr .cmsg .av.s{--s:24px}
-.dkr .cmsg .ln{gap:4px;padding-top:3px;font:500 12px/1.5 var(--f-ui)}
-.dkr .cmsg .ln b{font-weight:700}
-.dkr .cmsg.of,.dkr .cmsg.es{box-shadow:none}
-.dkr .ccard{gap:10px;padding:8px 10px;margin-left:46px;border-radius:12px}
-.dkr .ccard .ic{width:32px;height:32px}
+.dkr .cmsg,.chat .cmsg{gap:4px;padding:4px 12px}
+.dkr .cmsg .row,.chat .cmsg .row{gap:6px}
+.dkr .cmsg .row>button,.chat .cmsg .row>button{flex:none;width:40px;display:flex;justify-content:center}
+.dkr .cmsg .av.s,.chat .cmsg .av.s{--s:24px}
+.dkr .cmsg .ln,.chat .cmsg .ln{gap:4px;padding-top:3px;font:500 12px/1.5 var(--f-ui)}
+.dkr .cmsg .ln b,.chat .cmsg .ln b{font-weight:700}
+.dkr .cmsg.of,.dkr .cmsg.es,.chat .cmsg.of,.chat .cmsg.es{box-shadow:none}
+.dkr .ccard,.chat .ccard{gap:10px;padding:8px 10px;margin-left:46px;border-radius:12px}
+.dkr .ccard .ic,.chat .ccard .ic{width:32px;height:32px}
 .dkr .composer{gap:6px;padding:8px 12px 12px}
 
 /* ---------- Salas (Figma DSI01–DSI04 / HD): central sem palco, filtros e faixas quebram linha com largura mínima ---------- */
@@ -276,7 +278,184 @@ body.dk-game .call.lcd .lcard .ltag{position:absolute;top:-11px;left:50%;transla
 /* vitória e derrota com a Lendária: fundo e faixas em violeta e rosa (no lugar da cor da família) */
 body.dk-game .call.res.lcd{--fc:#8E5CFF!important;--r1:#3A1460!important;--r2:#1A0A2E!important;--r3:#0A0414!important;--sa:#FF4FA3!important;--sb:#8E5CFF!important}
 @media (prefers-reduced-motion:reduce){body.dk-game .call.lcd .lcard{animation:none}}
+/* ↳ Pif-Paf no desktop (Figma PFI01–PFI09): o adversário fica no centro do topo (a regra do lugar da direita do Truco não vale aqui);
+   monte e lixo se afastam, a mão abre nas duas fileiras e Ordenar/Descartar vão para as pontas da mesa larga */
+#board[data-g="pif"] #seat1,#board[data-g="pif"] .fan[data-p="1"]{translate:none}
+body.dk-game #board[data-g="pif"] #seat1{translate:0 24px}
+body.dk-game #board[data-g="pif"] #pfFan{translate:0 12px}
+body.dk-game #board[data-g="pif"] #pfMonte,body.dk-game #board[data-g="pif"] #pfVira{translate:calc(var(--sp) * -.24) 0}
+body.dk-game #board[data-g="pif"] #pfLixo{translate:calc(var(--sp) * .26) 0}
+body.dk-game #board[data-g="pif"] .pcard,body.dk-game #board[data-g="pif"] #pfTags .ptag{translate:calc(var(--sp) * var(--hk, 0) * .315) 0}
+body.dk-game #board[data-g="pif"] #pfL{translate:calc(var(--sp) * -.75) 0}
+body.dk-game #board[data-g="pif"] #pfR{translate:calc(var(--sp) * .75) 0}
+body.dk-game #board[data-g="pif"] .pcard{transition:left .22s,top .22s,transform .22s,translate .22s,filter .2s}
+body.dk-game #board[data-g="pif"] #pfFan>div{translate:calc(var(--sp) * var(--fk, 0) * .055) 0}
+/* fim da mão (PFI08 · PFI09): os jogos de quem bateu se espalham pela mesa larga, cartas lado a lado */
+body.dk-game #board[data-g="pif"] #pfMelds .meld{translate:calc(var(--sp) * (var(--mk, 0) * .775 + var(--ck, 0) * .16)) 0}
+body.dk-game #board[data-g="pif"] #pfMelds .ptag{translate:calc(var(--sp) * var(--mk, 0) * .775) 0}
+/* ↳ Buraco no desktop (Figma BRI01–BRI13): os leques dos lados acompanham os jogadores na borda da mesa; a parceira desce um pouco,
+   com o leque à direita e a etiqueta à esquerda; monte, lixo e mortos se afastam; a mão abre nas duas fileiras e os botões vão para as pontas */
+.bufan{position:absolute;left:0;top:0}
+#board[data-g="buraco"] .bufan[data-p="1"]{translate:var(--sp) 0}
+#board[data-g="buraco"] .bufan[data-p="3"]{translate:calc(var(--sp) * -1) 0}
+body.dk-game #board[data-g="buraco"] #seat2{translate:0 16px}
+body.dk-game #board[data-g="buraco"] .bufan[data-p="2"]{translate:calc(var(--sp) * .36) 12px}
+body.dk-game #board[data-g="buraco"] .tagp{translate:calc(var(--sp) * -.45) 12px}
+body.dk-game #board[data-g="buraco"] #buMsg{translate:0 10px}
+body.dk-game #board[data-g="buraco"] #buMonte{translate:calc(var(--sp) * -.32) 0}
+body.dk-game #board[data-g="buraco"] #buLixo{translate:calc(var(--sp) * .1) 0}
+body.dk-game #board[data-g="buraco"] #buMortos{translate:calc(var(--sp) * .445) 0}
+body.dk-game #board[data-g="buraco"] .pcard,body.dk-game #board[data-g="buraco"] #buTags .ptag{translate:calc(var(--sp) * var(--hk, 0) * .315) 0}
+body.dk-game #board[data-g="buraco"] .pcard{transition:left .22s,top .22s,transform .22s,translate .22s,filter .2s}
+body.dk-game #board[data-g="buraco"] #buL{translate:calc(var(--sp) * -.75) 0}
+body.dk-game #board[data-g="buraco"] #buR{translate:calc(var(--sp) * .75) 0}
+/* ↳ Poker no desktop (Figma PKI01–PKI11): cada peça leva --px (fração de --sp) e --py (px) no próprio style; a mesa abre as 5 cartas,
+   os adversários da mesa de 6 vão para a borda, as duas cartas da mão se abrem ao lado do avatar e o dealer acompanha quem dá as cartas */
+#board[data-g="poker"] #seats .seat{translate:none}
+body.dk-game #board[data-g="poker"] .pkx,body.dk-game #board[data-g="poker"] #seats .pkx{translate:calc(var(--sp) * var(--px, 0)) var(--py, 0px)}
+body.dk-game #board[data-g="poker"] #pkPot{translate:0 5px}
+body.dk-game #board[data-g="poker"] #pkHint{translate:0 -6px}
+body.dk-game #board[data-g="poker"] #pkActs{translate:0 -8px}
+body.dk-game #board[data-g="poker"] #pkRaise{translate:0 3px}
+/* ↳ Sinuca no desktop (Figma DSTB01): o mesmo cartão largo dos outros jogos (margem 32, raio 24, padding 24), com o jogo 3D numa coluna 9:16 no meio;
+   placar e barra continuam dentro do jogo (escolha dela, 11 dez) */
+body.dk-sin .sinuca-scr{inset:32px;padding:24px;border-radius:24px;background:var(--bg-subtle);box-shadow:inset 0 0 0 1px var(--border-muted);align-items:center}
+body.dk-sin .sinuca-scr iframe{width:auto;height:100%;max-width:100%;aspect-ratio:9/16;border-radius:16px;box-shadow:0 0 0 1px var(--border-default)}
+@media (max-height:900px){body.dk-sin .sinuca-scr{inset:16px;padding:16px}}
+
+/* ---------- Chat (Figma CI02–CI04): Enviar no chat vira balão sobre o chat da direita, sem escurecer a tela; toast do bônus no topo do centro ---------- */
+body.dk .veil:has(>.bsheet.csend){position:fixed;inset:0;z-index:150;display:block;background:none;animation:none}
+body.dk .bsheet.csend{position:absolute;right:16px;bottom:96px;width:400px;max-height:calc(100% - 192px);padding:24px;border-radius:24px;box-shadow:inset 0 0 0 1px var(--border-default),0 0 80px var(--bga-default-75);animation:fade .2s both}
+body.dk .bsheet.csend .handle{display:none}
+body.dk #view>.gtoast-card:not(.fx){left:50%;right:auto;width:424px;margin-left:-212px;top:24px}
+body.dk:has(#sheet .bsheet.csend) .stage-wrap{z-index:95}
+body.dk:has(#sheet .bsheet.csend) .dkh::after,body.dk:has(#sheet .bsheet.csend) .dkl::after,body.dk:has(#sheet .bsheet.csend) .dkr::after{display:none}
+.dkr .ccard .tx b:not(.prize),.chat .ccard .tx b:not(.prize){font:700 12px/1.5 var(--f-display)}
+
+/* ---------- Loja larga (Figma DCL01 / DLI02): título com as categorias à direita · destaques 520×300 · pacotes 194 em grade ---------- */
+.dkc .loja-dk .cab{align-items:center;gap:32px;padding-bottom:0}
+.dkc .loja-dk .cats{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:4px 0}
+.dkc .loja-dk .chip:not(.on):hover{background:var(--bga-strong-75)}
+.dkc .grp.dst{padding:20px 0}
+body.dk .loja .grp.dst .carw{gap:12px}
+body.dk .loja .grp.dst .car{gap:16px;margin:0;padding:0 24px;scroll-padding:0 24px}
+body.dk .loja .grp.dst .car .carc{width:520px;height:300px}
+body.dk .loja .loja-dk .pgrid{grid-template-columns:repeat(auto-fill,194px);gap:16px 20px}
+body.dk .loja .loja-dk .decks{grid-template-columns:repeat(auto-fill,240px);gap:16px}
+.dkc .loja-dk .spk.S,.dkc .loja-dk .deckc{cursor:pointer}
+.dkc .loja-dk .spk.S:hover .art{box-shadow:inset 0 0 0 1px var(--border-default)}
+
+/* família da Loja (Figma DCL02 / DCL07 / DCL08): palco 400 com o personagem · grupo com Ele | Ela, classes, o que vem e os botões empilhados */
+.dkc.pick .palco .shade{height:360px}
+.dkc.pick .palco .arrow{position:absolute;top:50%;z-index:2;width:36px;height:36px;margin-top:-18px;border-radius:18px;display:grid;place-items:center;background:var(--bga-strong-75);box-shadow:inset 0 0 0 1px var(--border-muted);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.dkc.pick .palco .arrow svg{width:10px;height:16px;fill:var(--text-default)}
+.dkc.pick .palco .arrow:hover{background:var(--bga-strong-50)}
+.dkc.pick .palco .arrow.p{left:8px}.dkc.pick .palco .arrow.n{right:8px}
+.dkc.pick .palco .ident{position:absolute;left:12px;right:12px;bottom:12px;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.dkc.pick .palco .ident b{font:700 20px/1.2 var(--f-display);letter-spacing:-.01em;text-transform:uppercase;color:var(--text-default)}
+.dkc.pick .palco .ident small{display:flex;align-items:center;gap:6px;font:500 10px/1 var(--f-ui);color:var(--text-muted)}
+.dkc.pick .palco .ident small i{width:8px;height:8px;border-radius:50%;background:var(--btn-secondary-border);flex:none}
+.dkc.pick .voltar{align-self:flex-start;font:500 12px/1 var(--f-ui);color:var(--text-link)}
+.dkc.pick .voltar:hover{text-decoration:underline;text-underline-offset:2px}
+.dkc.pick .clab{margin:0;font:500 10px/1 var(--f-ui);color:var(--text-muted)}
+.dkc.pick .clsr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dkc.pick .clsr.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.dkc.pick .clsr.n4 .copt{flex-direction:row;gap:8px;padding:8px;text-align:left}
+.dkc.pick .clsr.n4 .copt .tx{align-items:flex-start}
+.dkc.pick .ovem{display:flex;flex-direction:column;gap:2px}
+.dkc.pick .ovem b{font:700 20px/24px var(--f-display);letter-spacing:-.01em;color:var(--text-default)}
+.dkc.pick .ovem small{font:400 12px/18px var(--f-ui);color:var(--text-muted)}
+.dkc.pick .tiles{display:grid;grid-template-columns:repeat(auto-fill,105px);gap:8px}
+.dkc.pick .btile .ic{width:28px;height:28px}
+.dkc.pick .btile b{font:600 14px/1.2 var(--f-display)}
+.dkc.pick .btile small{font:500 10px/1 var(--f-ui)}
+.dkc.pick .acts.col{display:flex;flex-direction:column;gap:12px}
+.dkc.pick .acts.col .btn{width:100%}
+body.dk-wide .bsheet.unlock.cmpsh{width:520px}
+
+/* ---------- Fichas (Figma D01 / D02): Redirecionando = véu na tela toda + cartão 400 · aviso de volta 344 centrado no miolo ---------- */
+body.dk>.redir{position:fixed;z-index:200}
+body.dk>.redir .card{width:400px}
+body.dk #app>.gtoast-card.fx{left:50%;right:auto;width:344px;margin-left:-172px;top:16px}
+
+/* ---------- Missões (Figma DMS01 / DMS02): título, nível 400 + login diário (240 de altura), grupo com as missões em 2 colunas ---------- */
+.mis-dk .cab{padding-bottom:0}
+.mis-dk .topo{display:flex;gap:24px}
+.mis-dk .lvc{flex:0 0 400px;height:240px;gap:8px;padding:24px 20px 20px}
+.mis-dk .lvc .bg{right:-91px;top:0;width:240px;height:240px;margin-top:0}
+.mis-dk .lvc .pat{width:72px;height:72px}
+.mis-dk .lvc .nm{font-size:24px;line-height:29px}
+.mis-dk .lvc .prog,.mis-dk .lvc small{margin-top:0}
+.mis-dk .lgc{flex:1;min-width:0;height:240px}
+.mis-dk .mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row dense;gap:12px} /* dense: a semanal (linha toda) não deixa buraco ao lado da pronta, como no Figma */
+.mis-dk .mgrid .mc:has(.steps){grid-column:1/-1}
+.mis-dk .cmp{display:flex;flex-direction:column;gap:8px;padding-top:4px}
+/* ---------- Torneios (Figma TI01–TI12): título + subtítulo, jogos em fileira (o filtro), grupos com os cards em grade de 3 e,
+   com um torneio aberto, a lista em coluna de 448 + o detalhe ao lado (o conteúdo do sheet do celular) ---------- */
+.tor-dk .cab{padding-bottom:0}
+.tor-dk .cab .tt{display:flex;flex-direction:column;gap:4px}
+.tor-dk .cab p{margin:0;font:500 14px/1.15 var(--f-ui);color:var(--text-muted)}
+.tor-dk .jogos{flex:none;padding-top:0}
+.tor-dk .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:28px 16px;padding-top:12px}
+.tor-dk .tcard.sel{box-shadow:inset 0 0 0 2px var(--border-focus),0 16px 40px var(--shadow)}
+.tor-dk .ld{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px}
+.tor-dk .ld .col{flex:0 0 448px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.tor-dk .ld .col .tgrid{grid-template-columns:minmax(0,1fr);row-gap:24px}
+.tor-dk .tdet{flex:1 1 400px;min-width:0;gap:16px}
+/* Ranking largo (Figma RI01–RI06): blocos dos jogos, filtros juntos, pódio 448 à esquerda e a classificação à direita */
+.rk-dk .cab{padding-bottom:0}
+.rk-dk .cab .tt{display:flex;flex-direction:column}
+.rk-dk .cab .bk{align-self:flex-start;display:flex;align-items:center;gap:4px;height:12px;font:500 12px/1 var(--f-ui);color:var(--text-muted)}
+.rk-dk .cab .bk svg{width:12px;height:12px;fill:currentColor}
+.rk-dk .cab .bk:hover{color:var(--text-default)}
+.rk-dk .jogos{flex:none;padding-top:0}
+.rk-dk .ld{display:flex;flex-wrap:wrap;align-items:stretch;gap:12px}
+.rk-dk .grp.pod{flex:0 0 448px;max-width:100%;justify-content:center;align-items:center;overflow:hidden}
+.rk-dk .grp.cls{flex:1 1 400px;min-width:0}
+.rk-dk .rlist .rrow{height:63px;padding-top:0;padding-bottom:0}
+.rk-dk .rme{padding:0;box-shadow:none}
+
+/* Perfil largo (Figma PI01/PI04) e Histórico largo (PI03/PI05) */
+.prof-dk .cab,.hist-dk .cab,.inv-dk .cab{padding-bottom:0}
+.dkc .ptopo .pt{display:flex;flex-wrap:wrap;align-items:center;gap:24px}
+.dkc .ptopo .phero{flex:0 1 400px;min-width:320px}
+.dkc .ptopo .stats{flex:1 1 560px;min-width:0}
+.dkc .ptopo .stats .c{min-width:0}
+.prof-dk .ld{display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px}
+.prof-dk .grp.prec{flex:1 1 480px;min-width:0}
+.prof-dk .ld>.col{flex:0 1 440px;min-width:320px;display:flex;flex-direction:column;gap:16px}
+.dkc .gh .vl{flex:none;font:500 12px/1 var(--f-ui);color:var(--text-link)}
+.dkc .gh .vl:hover{text-decoration:underline;text-underline-offset:2px}
+.prof-dk .iboxes{display:flex;flex-wrap:wrap;gap:16px}
+.prof-dk .ibox{flex:0 0 188px;display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:16px;background:var(--bga-strong-50);box-shadow:inset 0 0 0 1px var(--border-muted)}
+.prof-dk .ibox .ih{display:flex;align-items:center;justify-content:space-between;gap:4px;height:22px;padding-left:4px;font:500 10px/1 var(--f-ui);color:var(--text-muted)}
+.prof-dk .ibox .its{display:grid;grid-template-columns:1fr 1fr;justify-items:center;min-height:88px}
+.prof-dk .ibox .its.one{grid-template-columns:1fr}
+:is(.hist-dk,.inv-dk) .cab .tt{display:flex;flex-direction:column}
+:is(.hist-dk,.inv-dk) .cab .bk{align-self:flex-start;display:flex;align-items:center;gap:4px;height:12px;font:500 12px/1 var(--f-ui);color:var(--text-muted)}
+:is(.hist-dk,.inv-dk) .cab .bk svg{width:12px;height:12px;fill:currentColor}
+:is(.hist-dk,.inv-dk) .cab .bk:hover{color:var(--text-default)}
+.hist-dk .hfilters{display:flex;flex-wrap:wrap;gap:8px}
+.hist-dk .hgrp{gap:12px}
+body.dk-wide .bsheet.pcv{width:416px;padding:8px 8px 32px}
+body.dk-wide .pcv .cap{height:500px}
+.inv-dk .ld{display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px}
+.inv-dk .ld>.grp{flex:1 1 480px;min-width:0}
+.inv-dk .ld>.col{flex:0 1 440px;min-width:320px;display:flex;flex-direction:column;gap:16px}
+.inv-dk .fgrid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row dense}
+.inv-dk .fcard.wide{grid-column:span 2}
+/* Ajustes largo (Figma AJI01) */
+.set-dk .cab{padding-bottom:0}
+.set-dk .ld{display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px}
+.set-dk .ld>.col{flex:1 1 480px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.set-dk .gcard{border-radius:16px}
+.set-dk .logout{border-radius:16px}
 
 /* accent claro: texto escuro em cima do accent (botões da partida, botão verde Comprar/Resgatar, Partida Rápida, valor escolhido, filtro Todos, 1º do pódio) */
 .btn.primary,.btn.ok,.home .stage .acts .qpb small,.sp.on:not(.ini) .st .v,.gb.on[style*="game-todos"],.podium .p.n1 .blk{color:var(--btn-primary-text)}
 .home .stage .acts .qpb small{opacity:.75}
+
+/* accent claro: letras e ícones escuros (aba Global do chat, selo Oficial, enviar, "?" do Como jogar, etiquetas de info, ícones dentro dos botões) */
+.dkr .ctab.on[style*="game-todos"],.dkc .qt.on[style*="game-todos"],.gb.mini.on[style*="game-todos"],.dkc .help i,.tag.info,#scr-game .ptag.info{color:var(--btn-primary-text)}
+.dkr .ctab.on[style*="game-todos"] .ic,.dkc .qt.on[style*="game-todos"]>.ic,.cmsg .badge.of .ic,.btn.primary .ic,.btn.pri .ic,.btn.ok .ic,.sp.on:not(.ini) .st .ic,.podium .p.n1 .blk .ic,.tag.info .ic,#scr-game .ptag.info .ic{filter:brightness(0);opacity:.85}
+.composer .send svg,.btn.primary svg,.btn.pri svg,.btn.ok svg{fill:var(--btn-primary-text)}

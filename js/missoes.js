@@ -99,6 +99,7 @@ function missionCard(m, done) {
 }
 
 SCREENS.missoes = {cls: 'mis', render: () => {
+  if (DK.on) return dkMis(); // computador: Missões larga do desktop v2 (Figma DMS01 / DMS02), js/desk.js
   const ready = MIS.list.filter(m => m.st === 'ready').length;
   const order = {ready: 0, steps: 1, prog: 2, open: 3};
   const list = [...MIS.list].sort((a, b) => order[a.st] - order[b.st]);
@@ -155,7 +156,7 @@ function countUp(add) {
 }
 // o card de nível precisa estar à vista antes da patente voar: rola pro topo e espera a rolagem acabar (as posições são medidas depois)
 function showLevel() {
-  const sc = $('#view .scroll'), lv = $('#lvc'); if (!sc || !lv) return Promise.resolve();
+  const sc = $('#view .scroll') || $('#view .dkc .painel'), lv = $('#lvc'); // celular: .scroll · computador: o painel largo if (!sc || !lv) return Promise.resolve();
   const top = lv.getBoundingClientRect().top - sc.getBoundingClientRect().top;
   if (top >= 0) return Promise.resolve();
   sc.scrollTo({top: 0, behavior: 'smooth'});
